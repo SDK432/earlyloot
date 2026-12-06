@@ -49,7 +49,7 @@ Exact spelling on every single word, clean publish-ready 16:9 horizontal poster 
   - Publish photo: `python scripts/fb_publish.py photo --image media/thumbs/<slug>.jpg --caption "<engaging English copy>\n\nRead the full story: https://earlyloot.com/articles/<slug>/" --slug <slug>`
   - Publish Reel: `python scripts/fb_publish.py reel --video <path.mp4> --caption "<engaging English copy>\n\nRead the full story: https://earlyloot.com/articles/<slug>/" --slug <slug>`
   - Credentials live ONLY outside the repo at `%USERPROFILE%\.earlyloot-secrets\fb.json` (never commit or print tokens).
-- Rotate across **GTA VI**, **MW4 / Warzone**, and **ARC Raiders** based on the day's strongest `earlyloot.com` articles.
+- Prioritize **GTA VI** and **MW4 / Warzone** across the 3 daily slots; use **ARC Raiders** only as a fallback when neither GTA VI nor MW4 / Warzone has fresh verifiable news.
 
 ## 5. Quality Check Before Publishing
 1. Inspect the downloaded image visually before posting.

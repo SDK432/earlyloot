@@ -10,7 +10,7 @@ Times: America/Guayaquil (UTC-5).
 cd /workspace/earlyloot && git pull --ff-only   # (pull is public, no token needed)
 python3 scripts/published.py today                # how many already went out today (target: 3)
 ```
-Rotate games across the day (e.g. one each of GTA VI, MW4/Warzone and ARC Raiders) when the news allows. Freshness beats rotation.
+Prioritize **GTA VI** and **MW4/Warzone** across the 3 daily slots (12 PM, 3 PM, 6 PM), rotating between those two. Use **ARC Raiders** ONLY as a fallback when there is no fresh verifiable news for either GTA VI or MW4/Warzone. Freshness beats rotation.
 
 ## 1. Find news (last 24–48 h)
 - Official sources first:
