@@ -146,7 +146,7 @@ def layout(path, title, desc, body, og_img=None, og_type='website', extra_head='
 {body}
 <footer><div class="wrap fgrid"><div><a class="logo d" href="/">{logo()}</a><p>{e(CFG["tagline"])}.</p></div>
 <div><h5>Games</h5><a href="/mw4/">Modern Warfare 4</a><a href="/arc-raiders/">ARC Raiders</a><a href="/gta6/">GTA VI</a></div>
-<div><h5>Site</h5><a href="/guides/">Guides</a><a href="/news/">News</a><a href="/rss.xml">RSS</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
+<div><h5>Site</h5><a href="/guides/">Guides</a><a href="/news/">News</a><a href="/rss.xml">RSS</a><a href="https://www.facebook.com/1294021153804153" target="_blank" rel="noopener">Facebook</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
 <div><h5>Legal</h5><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a></div></div>
 <div class="wrap legal">{NAME} is an independent, fan-made site. Not affiliated with, endorsed or sponsored by Activision, Embark Studios or Rockstar Games. All game names and trademarks belong to their respective owners. Images are our own screenshots or original artwork. © {TODAY.year} {NAME}.</div></footer>
 </body></html>'''
@@ -220,7 +220,7 @@ for a in articles:
                      'image': [{'@type': 'ImageObject', 'url': URL + a['img'], 'width': 1280, 'height': 720}],
                      'datePublished': pub_iso, 'dateModified': mod_iso,
                      'author': {'@type': 'Organization', 'name': f'{NAME} Staff', 'url': URL + '/about/'},
-                     'publisher': {'@type': 'Organization', 'name': NAME, 'url': URL + '/', 'logo': {'@type': 'ImageObject', 'url': URL + '/icon-512.png', 'width': 512, 'height': 512}},
+                     'publisher': {'@type': 'Organization', 'name': NAME, 'url': URL + '/', 'sameAs': ['https://www.facebook.com/1294021153804153'], 'logo': {'@type': 'ImageObject', 'url': URL + '/icon-512.png', 'width': 512, 'height': 512}},
                      'mainEntityOfPage': {'@type': 'WebPage', '@id': URL + a['url']}})
     body = f'''<main class="wrap art"><article><div class="crumbs"><a href="/">Home</a> › <a href="/{a["game"]}/">{e(g["name"])}</a> › <a href="/{"guides" if a["category"]=="guide" else "news"}/">{a["category"].title()}</a></div>
 <span class="tag {"y" if a["category"]=="guide" else ""}">{e(g["short"])} · {a["category"].title()}</span><h1 class="d">{e(a["title"])}</h1>

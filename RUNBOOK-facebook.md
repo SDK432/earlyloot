@@ -39,7 +39,14 @@ Exact spelling on every single word, clean publish-ready 16:9 horizontal poster 
 
 ## 4. Daily Publishing Schedule (America/Guayaquil, UTC-5)
 - **4 posts/day:** **9:00 AM**, **12:00 PM**, **3:00 PM**, and **6:00 PM**.
-- **Format mix:** 3 illustrated **16:9 horizontal posts** (0 credits in Flow) + **at least 1 Reel per day** (9:16 vertical short video).
+- **Format mix:** 3 illustrated **16:9 horizontal posts** (0 credits in Flow) + **at least 1 Reel per day** (9:16 vertical short video, typically at **6:00 PM**).
+- **STRICT ZERO-CREDIT RULE:** **NEVER spend Flow video credits.** Build daily Reels 100% locally on PC using `scripts/fb_reel_maker.py` (Pillow + `imageio-ffmpeg`) from **0-credit Flow images** (animated Ken Burns motion, punchy cuts, EarlyLoot branding & captions).
+- **Publishing CLI (Meta Graph API — `$0/mo`):**
+  - Verify connection: `python scripts/fb_publish.py verify`
+  - Check today's log: `python scripts/fb_publish.py status`
+  - Publish photo: `python scripts/fb_publish.py photo --image <path.jpg> --caption "<text>" --comment "Full story: https://earlyloot.com/articles/<slug>/" --slug <slug>`
+  - Publish Reel: `python scripts/fb_publish.py reel --video <path.mp4> --caption "<text>" --comment "Full story: https://earlyloot.com/articles/<slug>/" --slug <slug>`
+  - Credentials live ONLY outside the repo at `%USERPROFILE%\.earlyloot-secrets\fb.json` (never commit or print tokens).
 - Rotate across **GTA VI**, **MW4 / Warzone**, and **ARC Raiders** based on the day's strongest `earlyloot.com` articles.
 
 ## 5. Quality Check Before Publishing
