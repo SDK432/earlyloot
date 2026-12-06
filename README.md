@@ -18,13 +18,13 @@ Build flags: `--no-thumbs` reuses existing thumbnails and only renders missing o
 
 | Path | What it is |
 |---|---|
-| `site.yml` | Site name, URL, game hubs and the **release calendar** (it drives the countdowns and the homepage hero) |
+| `site.yml` | Site name, URL and game hubs. The homepage hero and "Latest" sections are generated from the newest articles |
 | `content/articles/*.md` | Articles (Markdown + YAML front matter) |
 | `content/pages/*.md` | Static pages (About, Contact, Privacy Policy, Terms, Disclaimer) |
 | `media/screenshots/<game>/` | Background images for thumbnails: `mw4/`, `arc-raiders/`, `gta6/` |
 | `media/thumbs/` | Generated thumbnails (cache, also used as Open Graph images) |
-| `static/` | CSS, JS (live countdown), fonts |
-| `scripts/build.py` | Builder: pages, thumbnails, sitemap.xml, robots.txt, favicons, 404 |
+| `static/` | CSS and fonts |
+| `scripts/build.py` | Builder: pages, thumbnails, sitemap.xml, rss.xml (latest 30), robots.txt, favicons, 404 |
 | `scripts/thumbs.py` | YouTube-style thumbnail renderer (Pillow) |
 | `scripts/new_article.py` | Creates a new article skeleton |
 | `dist/` | Build output. This is what you deploy. Don't edit by hand. |
@@ -68,18 +68,17 @@ Build flags: `--no-thumbs` reuses existing thumbnails and only renders missing o
 - Thumbnails are 1280×720 with big uppercase text (white + yellow/green, black outline, slight tilt) and an optional badge.
 - The current `placeholder-ai.jpg` files are AI-generated stand-ins. The ARC Raiders one in particular doesn't look like the game and should be replaced.
 
-## Release calendar & countdowns
+## Homepage, hubs and RSS
 
-Edit `events` in `site.yml`. `static/app.js` counts down live to **local midnight** of each date in the visitor's time zone and switches to "Out today"/"Out now" automatically. The homepage hero shows the next `major` event (chosen at build time), so rebuild at least daily.
+No manual homepage edits. `build.py` makes the hero from the newest article, the "Latest news" grid and the per-game sections (GTA VI, MW4, ARC Raiders) from content, newest first. Same-day order follows the row order of `content/published-log.csv`. `/rss.xml` has the latest 30 articles. Outdated articles can carry an `update_note:` (markdown) in the front matter; it shows as an "Update" callout and marks the card "Archived".
 
 ## SEO
 
 Every page gets a `<title>`, meta description, canonical URL, Open Graph + Twitter card (the article thumbnail is the OG image) and JSON-LD `Article`/`NewsArticle` on articles. The build also writes `sitemap.xml`, `robots.txt`, favicons (`favicon.ico`, `apple-touch-icon.png`, 192/512 icons) and `404.html`. If the domain changes, update `url:` in `site.yml`.
 
-## Deploying (Railway, same pattern as Boost F1)
+## Deploying (Cloudflare Workers)
 
-- Source: GitHub repo `SDK432/earlyloot` (branch `main`) connected to the Railway service. Every push to `main` builds and deploys automatically.
-- `railway.toml`: Railpack (Python, from `requirements.txt` + `.python-version`), build `python scripts/build.py`, start `python scripts/serve.py`, healthcheck `/`.
-- `scripts/serve.py` serves `dist/` on `$PORT`, **rebuilds the site every hour in-process** (`REBUILD_HOURS`), so the countdown hero and future-dated articles go live without a redeploy. It also redirects `www.earlyloot.com` to `earlyloot.com` (`CANONICAL_HOST`), serves `404.html`, gzips text and sets cache headers.
-- Publishing a new article = commit the `.md` (and optional screenshots) to `main`. Railway rebuilds within a few minutes.
+- Source: GitHub repo `SDK432/earlyloot` (branch `main`). Every push auto-builds (`python3 scripts/build.py`) and deploys `dist/` as Workers static assets (`wrangler.jsonc`), in about 4–8 minutes.
+- Publishing a new article = commit the `.md` (and its thumbnail inputs) to `main`. See `RUNBOOK-news.md`.
+- `railway.toml` and `scripts/serve.py` are legacy (Railway is no longer used).
 - `vercel.json` is kept only as an alternative and isn't used.

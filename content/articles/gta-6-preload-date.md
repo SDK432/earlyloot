@@ -1,11 +1,13 @@
 ---
-title: "GTA 6 Pre-load Starts November 10: How It Works on PS5 and Xbox"
+title: "GTA 6 Pre-load Date: How It Worked on PS5 and Xbox (Opened Nov 10)"
 slug: gta-6-preload-date
 game: gta6
 category: guide
 featured: true
 date: 2026-10-07
-description: "GTA VI digital pre-load now begins November 10, 2026 (moved up from Nov 12), ahead of the November 19 launch. How it works for digital and physical copies."
+description: "GTA VI digital pre-load opened November 10, 2026 (moved up from Nov 12), ahead of the November 19 launch. Archived guide on how it worked."
+updated: 2026-12-05
+update_note: "This guide is from launch week and is kept for reference. GTA VI launched on November 19, 2026, so pre-load is over. For current coverage, see the [GTA VI hub](/gta6/), [GTA 6 is out now](/articles/gta-6-now-available-rockstar-highest-rated-game-psn-outages-fix-tips/) and our [latest news](/news/)."
 thumb: {line1: "Preload", line2: "Ready?", accent: yellow, badge: "Nov 10"}
 sources:
   - {name: "Rockstar Newswire — Grand Theft Auto VI Pre-Load Begins on November 10 (Nov 3, 2026)", url: "https://www.rockstargames.com/newswire/article/k4ak9okk485712/grand-theft-auto-vi-pre-load-begins-on-november-10"}

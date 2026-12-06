@@ -4,7 +4,9 @@ slug: arc-raiders-reward-pass-explained
 game: arc-raiders
 category: guide
 date: 2026-10-07
-description: "How ARC Raiders' new Reward Pass works: 60 levels, what the Free and Premium tracks include, what happens to your Raider Decks, and the 1,150-token Premium cost."
+description: "How ARC Raiders' Reward Pass worked at the October 8 Frozen Trail launch: 60 levels, Free and Premium tracks, Raider Decks and the 1,150-token cost. Archived guide."
+updated: 2026-12-05
+update_note: "This guide is from launch week and is kept for reference. The Frozen Trail update went live on October 8, 2026, and details may have changed since. For current coverage, see the [ARC Raiders hub](/arc-raiders/), [PvE goes permanent with Ceasefire on December 8](/articles/arc-raiders-ceasefire-permanent-pve-december-8/) and our [latest news](/news/)."
 thumb: {style: v2, label: "ARC RAIDERS", lines: ["REWARD", "PASS EXPLAINED"], key: 0, theme: fire, character: arc-raider-rick-01.png, side: left, bg: media/screenshots/arc-raiders/clean/arc-04.jpg, bg_mode: full, badge: "GUIDE"}
 sources:
   - {name: "ARC Raiders — Reward Passes: our new progression mechanic, explained (Sept 28, 2026)", url: "https://arcraiders.com/news/frozen-trail-reward-pass"}

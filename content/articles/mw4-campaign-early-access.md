@@ -1,11 +1,13 @@
 ---
-title: "MW4 Campaign Early Access: Start Date, Who Gets It and Platforms"
+title: "MW4 Campaign Early Access: How It Worked (Started Oct 16)"
 slug: mw4-campaign-early-access
 game: mw4
 category: guide
 featured: true
 date: 2026-10-07
-description: "Modern Warfare 4's Campaign Early Access starts Friday, October 16, 2026 for digital pre-orders on every platform, a week before the October 23 launch."
+description: "Modern Warfare 4's Campaign Early Access began Friday, October 16, 2026 for digital pre-orders, a week before the October 23 launch. Archived guide."
+updated: 2026-12-05
+update_note: "This guide is from before launch and is kept for reference. Campaign Early Access has ended: Modern Warfare 4 launched worldwide on October 23, 2026. For current coverage, see the [MW4 / Warzone hub](/mw4/), [Season 1 Reloaded is live](/articles/mw4-season-1-reloaded-is-live-today-dmz-pve-lobbies-specialist-returns/) and our [latest news](/news/)."
 thumb: {style: v2, label: "MW4", lines: ["EARLY", "ACCESS"], key: 0, theme: fire, character: mw4-rick-02.png, side: right, bg: media/screenshots/mw4-warzone/clean/mw4-15.jpg, bg_mode: full, badge: "OCT 16"}
 sources:
   - {name: "Call of Duty Blog — Modern Warfare 4: Campaign Early Access Confirmed (June 12, 2026)", url: "https://www.callofduty.com/blog/2026/06/call-of-duty-modern-warfare-4-campaign-early-access"}

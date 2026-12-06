@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """EarlyLoot static site builder.
 content/articles/*.md + content/pages/*.md + site.yml  ->  dist/
-Also renders thumbnails (scripts/thumbs.py), sitemap.xml, robots.txt, favicons.
+Also renders thumbnails (scripts/thumbs.py), sitemap.xml, rss.xml, robots.txt, favicons.
+The homepage hero, "Latest" grids and per-game sections are generated from the newest articles (no manual edits).
 Usage: python3 scripts/build.py [--no-thumbs] [--drafts]"""
-import os, re, sys, json, shutil, datetime, html, glob
+import os, re, sys, json, shutil, datetime, html, glob, csv, email.utils
 import yaml, markdown
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import thumbs
@@ -53,10 +54,17 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'content/articles/*.md'))):
     a['url'] = f"/articles/{a['slug']}/"
     a['img'] = f"/media/thumbs/{a['slug']}.jpg"
     a['mins'] = max(1, round(a['words'] / 220))
+    # Optional front matter `update_note` (markdown): shown as a callout at the top of an outdated article/guide.
+    a['update_html'] = re.sub(r'^<p>|</p>$', '', markdown.markdown(a['update_note']).strip()) if a.get('update_note') else ''
     articles.append(a)
-articles.sort(key=lambda a: (a['date'], a.get('featured', False), a['title']), reverse=True)
+# Same-day order: later row in content/published-log.csv = published later (the routine appends a row per post).
+LOG_ORDER = {}
+_log = os.path.join(ROOT, 'content/published-log.csv')
+if os.path.exists(_log):
+    with open(_log, newline='', encoding='utf-8') as _f:
+        for _i, _r in enumerate(csv.DictReader(_f)): LOG_ORDER[_r['slug']] = _i
+articles.sort(key=lambda a: (a['date'], LOG_ORDER.get(a['slug'], -1), a.get('featured', False), a['title']), reverse=True)
 pages = [read_md(f) for f in sorted(glob.glob(os.path.join(ROOT, 'content/pages/*.md')))]
-events = sorted([dict(ev, date=as_date(ev['date'])) for ev in CFG['events']], key=lambda x: x['date'])
 
 # ---------- output dir ----------
 if os.path.exists(DIST): shutil.rmtree(DIST)
@@ -102,7 +110,6 @@ favicons()
 
 # ---------- templates ----------
 NAV = [('MW4', '/mw4/'), ('ARC Raiders', '/arc-raiders/'), ('GTA VI', '/gta6/'), ('Guides', '/guides/'), ('News', '/news/')]
-EV_JSON = json.dumps([{'date': str(x['date']), 'label': x['label'], 'game': x['game']} for x in events])
 
 # Google Analytics 4 (property "EarlyLoot"). Must stay in layout() so every page is tracked.
 GA_ID = 'G-NTL0BRKWXM'
@@ -128,6 +135,7 @@ def layout(path, title, desc, body, og_img=None, og_type='website', extra_head='
 <meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{img}">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/static/fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="alternate" type="application/rss+xml" title="{NAME} RSS" href="/rss.xml">
 <link rel="stylesheet" href="/static/style.css">{extra_head}
 </head><body>
 <header><div class="wrap"><a class="logo d" href="/">{logo()}</a><nav id="nav">{navh}</nav>
@@ -135,29 +143,23 @@ def layout(path, title, desc, body, og_img=None, og_type='website', extra_head='
 {body}
 <footer><div class="wrap fgrid"><div><a class="logo d" href="/">{logo()}</a><p>{e(CFG["tagline"])}.</p></div>
 <div><h5>Games</h5><a href="/mw4/">Modern Warfare 4</a><a href="/arc-raiders/">ARC Raiders</a><a href="/gta6/">GTA VI</a></div>
-<div><h5>Site</h5><a href="/guides/">Guides</a><a href="/news/">News</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
+<div><h5>Site</h5><a href="/guides/">Guides</a><a href="/news/">News</a><a href="/rss.xml">RSS</a><a href="/about/">About</a><a href="/contact/">Contact</a></div>
 <div><h5>Legal</h5><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a><a href="/disclaimer/">Disclaimer</a></div></div>
 <div class="wrap legal">{NAME} is an independent, fan-made site. Not affiliated with, endorsed or sponsored by Activision, Embark Studios or Rockstar Games. All game names and trademarks belong to their respective owners. Images are our own screenshots or original artwork. © {TODAY.year} {NAME}.</div></footer>
-<script>window.DM_EVENTS={EV_JSON};</script><script src="/static/app.js" defer></script>
 </body></html>'''
 
 def card(a, big=False):
     g = GAMES[a['game']]
     tagc = 'y' if a['category'] == 'guide' else ''
+    label = f'{a["category"].title()} · Archived' if a['update_html'] else a['category'].title()
     return f'''<a class="card" href="{a["url"]}"><img src="{a["img"]}" alt="{e(a["title"])}" loading="lazy" width="1280" height="720">
-<div><span class="tag {tagc}">{e(g["short"])} · {a["category"].title()}</span><h3>{e(a["title"])}</h3><p>{e(a["description"])}</p></div></a>'''
+<div><span class="tag {tagc}">{e(g["short"])} · {label}</span><h3>{e(a["title"])}</h3><p>{e(a["description"])}</p></div></a>'''
 
-def countdown(d, cls=''):
-    return f'<span class="cd {cls}" data-countdown="{d}">{fmt(d)}</span>'
-
-def game_box(gk):
-    g = GAMES[gk]; evs = [x for x in events if x['game'] == gk]
-    rows = ''.join(f'<li><b>{fmt(x["date"])}</b><span>{e(x["label"].split("·")[-1].strip())}</span>{countdown(x["date"])}</li>' for x in evs)
-    return f'<a class="card gbox" href="/{gk}/"><div><span class="tag">Key dates</span><h3 class="d">{e(g["name"])}</h3><ul>{rows}</ul><span class="more">All {e(g["short"])} coverage →</span></div></a>'
-
-def calendar():
-    li = ''.join(f'<li data-date="{x["date"]}"><b>{fmt(x["date"])}</b><span>{e(x["label"])}</span>{countdown(x["date"])}</li>' for x in events)
-    return f'<div class="cal"><h2 class="d">Release Calendar {TODAY.year}</h2><ol>{li}</ol><p class="tz">Countdowns run to midnight in your local time zone. Exact unlock times vary by platform and region.</p></div>'
+def more_box(gk, items):
+    """Compact 'more headlines' box for a game: newest first, generated from content."""
+    g = GAMES[gk]
+    rows = ''.join(f'<li><b>{fmt(x["date"])}</b><a href="{x["url"]}">{e(x["title"])}</a></li>' for x in items)
+    return f'<div class="card gbox"><div><span class="tag">More {e(g["short"])}</span><h3 class="d">{e(g["name"])}</h3><ul>{rows}</ul><a class="more" href="/{gk}/">All {e(g["short"])} coverage →</a></div></div>'
 
 def write(path, content):
     p = os.path.join(DIST, path.strip('/'), 'index.html') if not path.endswith('.html') else os.path.join(DIST, path.strip('/'))
@@ -165,30 +167,29 @@ def write(path, content):
     open(p, 'w', encoding='utf-8').write(content)
 
 # ---------- home ----------
-nxt = next((x for x in events if x['major'] and x['date'] >= TODAY), events[-1])
-ga = [a for a in articles if a['game'] == nxt['game']]
-hero_a = next((a for a in ga if a.get('featured')), ga[0] if ga else articles[0])
-g = GAMES[nxt['game']]
+# Hero = newest article (auto). "Latest news" = the next 6. Game sections = newest per game. No manual edits needed.
+hero_a = articles[0]
+g = GAMES[hero_a['game']]
 hero = f'''<div class="hero"><a href="{hero_a["url"]}"><img src="{hero_a["img"]}" alt="{e(hero_a["title"])}" width="1280" height="720"></a><div>
-<span class="tag">Next big launch · {fmt(nxt["date"], True)}</span><h1 class="d">{e(nxt["label"].split("·")[0].strip())}: <span>{e(nxt["label"].split("·")[-1].strip())}</span></h1>
+<span class="tag">Latest · {e(g["short"])} · {fmt(hero_a["date"], True)}</span><h1 class="d t">{e(hero_a["title"])}</h1>
 <p>{e(hero_a["description"])}</p>
-<div class="clock" data-countdown="{nxt["date"]}" data-clock="1"><div><b>--</b><small>days</small></div><div><b>--</b><small>hours</small></div><div><b>--</b><small>min</small></div><div><b>--</b><small>sec</small></div></div>
-<a class="btn" href="{hero_a["url"]}">Read the guide →</a></div></div>'''
-latest = ''.join(card(a) for a in articles[:6])
+<a class="btn" href="{hero_a["url"]}">Read the story →</a></div></div>'''
+latest = ''.join(card(a) for a in articles[1:7])
 sections = ''
-for gk, gv in GAMES.items():
-    items = [a for a in articles if a['game'] == gk][:2]
-    sections += f'<section><h2 class="st d"><a href="/{gk}/">{e(gv["name"])}</a></h2><div class="grid">{"".join(card(a) for a in items)}{game_box(gk)}</div></section>'
-write('/', layout('/', f'{NAME}: Guides & News for MW4, ARC Raiders and GTA VI', CFG['description'],
-      f'<main class="wrap">{hero}{calendar()}<section><h2 class="st d">Latest</h2><div class="grid">{latest}</div></section>{sections}</main>',
+for gk in ('gta6', 'mw4', 'arc-raiders'):
+    gv = GAMES[gk]
+    ga = [a for a in articles if a['game'] == gk]
+    sections += f'<section><h2 class="st d"><a href="/{gk}/">Latest {e(gv["short"])} news</a></h2><div class="grid">{"".join(card(a) for a in ga[:2])}{more_box(gk, ga[2:6])}</div></section>'
+write('/', layout('/', f'{NAME}: News & Guides for GTA VI, MW4 / Warzone and ARC Raiders', CFG['description'],
+      f'<main class="wrap">{hero}<section><h2 class="st d"><a href="/news/">Latest news</a></h2><div class="grid">{latest}</div></section>{sections}</main>',
       og_img=hero_a['img']))
 
 # ---------- game hubs ----------
 for gk, gv in GAMES.items():
     items = [a for a in articles if a['game'] == gk]
-    evs = [x for x in events if x['game'] == gk]
-    dates = ''.join(f'<div class="date"><small>{e(x["label"].split("·")[-1].strip())}</small><span class="d">{fmt(x["date"])}</span>{countdown(x["date"])}</div>' for x in evs)
-    body = f'''<main class="wrap"><div class="hub"><span class="tag">Game hub</span><h1 class="d">{e(gv["name"])}</h1><p>{e(gv["blurb"])}</p><div class="dates">{dates}</div></div>
+    dates = (f'<div class="dates"><div class="date"><small>Articles</small><span class="d">{len(items)}</span></div>'
+             f'<div class="date"><small>Latest</small><span class="d">{fmt(items[0]["date"])}</span></div></div>') if items else ''
+    body = f'''<main class="wrap"><div class="hub"><span class="tag">Game hub</span><h1 class="d">{e(gv["name"])}</h1><p>{e(gv["blurb"])}</p>{dates}</div>
 <div class="grid">{"".join(card(a) for a in items) or "<p>Coverage coming soon.</p>"}</div></main>'''
     write(f'/{gk}/', layout(f'/{gk}/', f'{gv["name"]} Guides, News & Release Dates', f'{gv["blurb"]} Guides and news from {NAME}.', body,
           og_img=items[0]['img'] if items else None))
@@ -217,7 +218,7 @@ for a in articles:
     body = f'''<main class="wrap art"><article><div class="crumbs"><a href="/">Home</a> › <a href="/{a["game"]}/">{e(g["name"])}</a> › <a href="/{"guides" if a["category"]=="guide" else "news"}/">{a["category"].title()}</a></div>
 <span class="tag {"y" if a["category"]=="guide" else ""}">{e(g["short"])} · {a["category"].title()}</span><h1 class="d">{e(a["title"])}</h1>
 <div class="meta">By {NAME} Staff · <time datetime="{a["date"]}">{fmt(a["date"], True)}</time>{upd} · {a["mins"]} min read</div>
-<img class="heroimg" src="{a["img"]}" alt="{e(a["title"])}" width="1280" height="720"><div class="body">{a["html"]}</div>
+<img class="heroimg" src="{a["img"]}" alt="{e(a["title"])}" width="1280" height="720">{f'<div class="update-note"><b>Update:</b> {a["update_html"]}</div>' if a['update_html'] else ''}<div class="body">{a["html"]}</div>
 {f'<div class="sources"><h4>Sources</h4><ol>{src}</ol></div>' if src else ''}</article>
 <aside><div class="box"><h4>In this article</h4><ol>{toc}</ol></div></aside></main>
 <section class="wrap"><h2 class="st d">Read next</h2><div class="grid">{"".join(card(x) for x in related[:3])}</div></section>'''
@@ -235,10 +236,25 @@ write('404.html', layout('/404', 'Page not found', 'This page does not exist.', 
 shutil.copy(os.path.join(DIST, hero_a['img'].lstrip('/')), os.path.join(DIST, 'media/og-default.jpg'))
 
 # ---------- sitemap / robots ----------
-urls = [('/', TODAY)] + [(f'/{k}/', TODAY) for k in GAMES] + [('/guides/', TODAY), ('/news/', TODAY)] \
+NEWEST = articles[0]['date']
+urls = [('/', NEWEST)] + [(f'/{k}/', max([a['date'] for a in articles if a['game'] == k] or [NEWEST])) for k in GAMES] + [('/guides/', NEWEST), ('/news/', NEWEST)] \
      + [(a['url'], as_date(a.get('updated', a['date']))) for a in articles] + [(f'/{p["slug"]}/', TODAY) for p in pages]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
      ''.join(f'  <url><loc>{URL}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n'
 open(os.path.join(DIST, 'sitemap.xml'), 'w').write(sm)
+
+# ---------- RSS 2.0 (latest 30) ----------
+def rfc822(d): return email.utils.format_datetime(datetime.datetime(d.year, d.month, d.day, 12, 0, tzinfo=datetime.timezone.utc))
+items = ''
+for a in articles[:30]:
+    size = os.path.getsize(os.path.join(DIST, a['img'].lstrip('/')))
+    items += (f'<item><title>{e(a["title"])}</title><link>{URL}{a["url"]}</link><guid isPermaLink="true">{URL}{a["url"]}</guid>'
+              f'<pubDate>{rfc822(a["date"])}</pubDate><category>{e(GAMES[a["game"]]["short"])}</category><description>{e(a["description"])}</description>'
+              f'<enclosure url="{URL}{a["img"]}" length="{size}" type="image/jpeg"/><media:thumbnail url="{URL}{a["img"]}" width="1280" height="720"/></item>\n')
+rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">\n<channel>\n'
+       f'<title>{NAME}</title><link>{URL}/</link><description>{e(CFG["description"])}</description><language>en-us</language>\n'
+       f'<lastBuildDate>{rfc822(NEWEST)}</lastBuildDate><atom:link href="{URL}/rss.xml" rel="self" type="application/rss+xml"/>\n'
+       f'<image><url>{URL}/icon-512.png</url><title>{NAME}</title><link>{URL}/</link></image>\n{items}</channel>\n</rss>\n')
+open(os.path.join(DIST, 'rss.xml'), 'w', encoding='utf-8').write(rss)
 open(os.path.join(DIST, 'robots.txt'), 'w').write(f'User-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n')
 print(f'Built {len(articles)} articles, {len(pages)} pages, {len(urls)} sitemap URLs -> {DIST}')
