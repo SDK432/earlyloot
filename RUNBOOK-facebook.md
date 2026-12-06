@@ -1,0 +1,49 @@
+# EarlyLoot Facebook Post Runbook (16:9 Horizontal via Flow)
+
+Official visual standard for **EarlyLoot** Facebook posts, aligned 100% with `earlyloot.com` branding and generated at **0 credits** in **Google Flow** (`Nano Banana 2.1`, `16:9` / `1920x1080` horizontal).
+
+## 1. Fixed Brand System (Never Change)
+- **Aspect ratio:** `16:9` horizontal (matches Flow's default `crop_16_9` composer — no manual ratio switching).
+- **Art style:** High-contrast cel-shaded comic-book / video-game key-art illustration with crisp dark ink outlines, glowing rim light, and dramatic background atmosphere. **Never** use photo cutouts or screenshots; **never** include official game/publisher logos or official characters (always original stylized characters).
+- **Top-left badge:** Dark `#0B0D12` rounded pill with neon-lime `#7CFF3A` border reading `EARLYLOOT` (`EARLY` in crisp white, `LOOT` in neon lime `#7CFF3A`).
+- **Top-right tag:** Bright yellow `#FFD60A` rounded pill with bold black uppercase category tag:
+  - `DATA` | `DID YOU KNOW?` | `NEWS` | `EASTER EGG` | `TRUE OR FALSE` | `GUIDE`
+- **Right-side typography block:** Deep dark shadow transition behind slanted bold condensed uppercase lettering with heavy black outlines, separated by glowing diagonal neon slashes in the game's theme color, followed by a vertical neon accent bar beside a short crisp white supporting stat/fact.
+- **Bottom CTA bar:** Full-width bright yellow `#FFD60A` rounded pill with bold black engagement question (`Comment YES or NO!`, `Comment below!`, `Agree or disagree?`).
+
+## 2. Game Color Themes
+| Game | Theme | Neon Accent | Typical Scene Elements |
+|---|---|---|---|
+| **GTA VI** | `neon` | Hot pink `#FF2EA4` → Purple `#A42EFF` | Stylish original character, sports car, Vice City skyline, palm trees, helicopter, pink-orange sunset |
+| **MW4 / Warzone** | `fire` | Fiery orange `#FF8A18` → Crimson `#EB2018` | Original masked tactical operator (helmet, goggles, balaclava, no visible face), smoky burning skyline, embers, helicopter |
+| **ARC Raiders** | `ice` | Electric cyan `#00E5FF` → Cobalt `#1876FF` | Original retro-futuristic scavenger raider (vintage visor helmet, backpack, rugged sci-fi rifle), misty industrial domes, mechanical drones |
+
+## 3. Master Flow Prompt Template (`flow_generate`, `type: "image"`, `max_credits: 0`)
+Always attach `media/fb-style-ref-16x9.jpg` in `reference_images` (omit `aspect_ratio` so Flow stays on its `16:9` composer):
+
+```text
+16:9 horizontal social media poster matching the exact layout, cel-shaded comic-book key-art illustration style, thick dark ink outlines, slanted condensed display typography, glowing diagonal slash accents, vertical bar fact callout, and header/footer branding of the reference image, adapted into a <THEME_COLORS> theme for <GAME>.
+Top-left: exact same dark rounded pill with bright neon-lime green border reading 'EARLYLOOT' ('EARLY' in white, 'LOOT' in neon lime green).
+Top-right: exact same bright yellow rounded pill reading '<TAG>' in bold black uppercase.
+Left side artwork: <ORIGINAL_CHARACTER_AND_SCENE_DESCRIPTION>.
+Right side transitions smoothly into deep dark shadow behind the bold slanted condensed display typography:
+top title '<GAME_TITLE>' ('<WHITE_PART>' in crisp white, '<ACCENT_PART>' in <THEME_GRADIENT> with thick black outline),
+directly below in white italic '<LINE_1>',
+a sharp glowing <ACCENT_COLOR> diagonal slash underneath,
+then in massive bright yellow italic with thick black outline '<YELLOW_HOOK_LINE>',
+and a second glowing <ACCENT_COLOR> diagonal slash underneath.
+Below the second slash, a vertical <ACCENT_COLOR> accent bar beside clean white bold text: '<SHORT_FACT>'.
+Bottom edge: exact same full-width bright yellow rounded pill CTA reading in bold black text: '<ENGAGEMENT_CTA>'.
+Exact spelling on every single word, clean publish-ready 16:9 horizontal poster with zero official game logos.
+```
+
+## 4. Daily Publishing Schedule (America/Guayaquil, UTC-5)
+- **4 posts/day:** **9:00 AM**, **12:00 PM**, **3:00 PM**, and **6:00 PM**.
+- **Format mix:** 3 illustrated **16:9 horizontal posts** (0 credits in Flow) + **at least 1 Reel per day** (9:16 vertical short video).
+- Rotate across **GTA VI**, **MW4 / Warzone**, and **ARC Raiders** based on the day's strongest `earlyloot.com` articles.
+
+## 5. Quality Check Before Publishing
+1. Inspect the downloaded image visually before posting.
+2. Verify 100% spelling on every text element (`EARLYLOOT`, tag, headline, stat, CTA).
+3. Confirm zero official game/studio logos and zero visual artifacts.
+4. Pair with a short Facebook caption (1–2 punchy lines + link to the `earlyloot.com` article).

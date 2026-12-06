@@ -28,7 +28,7 @@ You can learn more in [How Google uses information from sites or apps that use i
 
 ### Advertising, Google AdSense and the DoubleClick cookie
 
-This site uses **Google AdSense** to display ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Please note:
+This site uses **Google AdSense** to display ads. Please note:
 
 - Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website and other websites.
 - Google's use of advertising cookies, including the **DoubleClick cookie** (and cookies on domains such as `doubleclick.net` and `googlesyndication.com`), enables Google and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.

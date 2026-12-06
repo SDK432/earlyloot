@@ -12,7 +12,7 @@ import thumbs_v2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.environ.get('DIST_DIR') or os.path.join(ROOT, 'dist')
-CFG = yaml.safe_load(open(os.path.join(ROOT, 'site.yml')))
+CFG = yaml.safe_load(open(os.path.join(ROOT, 'site.yml'), encoding='utf-8'))
 URL = CFG['url'].rstrip('/')
 NAME = CFG['name']
 GAMES = CFG['games']
@@ -20,9 +20,10 @@ TODAY = datetime.date.today()
 ARGS = sys.argv[1:]
 e = html.escape
 MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+MONTHS_LONG = 'January February March April May June July August September October November December'.split()
 
 def fmt(d, long=False):
-    return d.strftime('%B %-d, %Y') if long else f"{MONTHS[d.month-1]} {d.day}"
+    return f"{MONTHS_LONG[d.month-1]} {d.day}, {d.year}" if long else f"{MONTHS[d.month-1]} {d.day}"
 
 def as_date(v):
     return v if isinstance(v, datetime.date) else datetime.date.fromisoformat(str(v))
@@ -119,13 +120,14 @@ ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/j
 
 def logo(): return 'Early<b>Loot</b>'
 
-def layout(path, title, desc, body, og_img=None, og_type='website', extra_head=''):
+def layout(path, title, desc, body, og_img=None, og_type='website', extra_head='', robots='index,follow,max-image-preview:large'):
     canon = URL + path
     img = URL + (og_img or '/media/og-default.jpg')
     navh = ''.join(f'<a href="{u}"{" class=on" if path.startswith(u) else ""}>{n}</a>' for n, u in NAV)
     full_title = title if title.startswith(NAME) else f'{title} | {NAME}'
     return f'''<!doctype html><html lang="en"><head>{GA_TAG}{ADSENSE_TAG}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="{robots}">
 <title>{e(full_title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{canon}"><meta name="theme-color" content="#0b0d12">
 <meta property="og:site_name" content="{NAME}"><meta property="og:type" content="{og_type}">
@@ -171,7 +173,7 @@ def write(path, content):
 # Hero = newest article (auto). "Latest news" = the next 6. Game sections = newest per game. No manual edits needed.
 hero_a = articles[0]
 g = GAMES[hero_a['game']]
-hero = f'''<div class="hero"><a href="{hero_a["url"]}"><img src="{hero_a["img"]}" alt="{e(hero_a["title"])}" width="1280" height="720"></a><div>
+hero = f'''<div class="hero"><a href="{hero_a["url"]}"><img src="{hero_a["img"]}" alt="{e(hero_a["title"])}" width="1280" height="720" fetchpriority="high"></a><div>
 <span class="tag">Latest · {e(g["short"])} · {fmt(hero_a["date"], True)}</span><h1 class="d t">{e(hero_a["title"])}</h1>
 <p>{e(hero_a["description"])}</p>
 <a class="btn" href="{hero_a["url"]}">Read the story →</a></div></div>'''
@@ -210,28 +212,32 @@ for a in articles:
     src = ''.join(f'<li><a href="{e(s["url"])}" target="_blank" rel="noopener">{e(s["name"])}</a></li>' for s in a.get('sources', []))
     related = [x for x in articles if x is not a and x['game'] == a['game']] + [x for x in articles if x['game'] != a['game']]
     upd = f' · Updated {fmt(as_date(a["updated"]), True)}' if a.get('updated') else ''
+    pub_iso = f'{a["date"]}T12:00:00-05:00'
+    mod_iso = f'{as_date(a.get("updated", a["date"]))}T12:00:00-05:00'
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'NewsArticle' if a['category'] == 'news' else 'Article',
-                     'headline': a['title'], 'description': a['description'], 'image': [URL + a['img']],
-                     'datePublished': str(a['date']), 'dateModified': str(a.get('updated', a['date'])),
-                     'author': {'@type': 'Organization', 'name': f'{NAME} Staff'},
-                     'publisher': {'@type': 'Organization', 'name': NAME, 'logo': {'@type': 'ImageObject', 'url': URL + '/icon-512.png'}},
-                     'mainEntityOfPage': URL + a['url']})
+                     'headline': a['title'], 'description': a['description'], 'inLanguage': 'en',
+                     'articleSection': g['name'],
+                     'image': [{'@type': 'ImageObject', 'url': URL + a['img'], 'width': 1280, 'height': 720}],
+                     'datePublished': pub_iso, 'dateModified': mod_iso,
+                     'author': {'@type': 'Organization', 'name': f'{NAME} Staff', 'url': URL + '/about/'},
+                     'publisher': {'@type': 'Organization', 'name': NAME, 'url': URL + '/', 'logo': {'@type': 'ImageObject', 'url': URL + '/icon-512.png', 'width': 512, 'height': 512}},
+                     'mainEntityOfPage': {'@type': 'WebPage', '@id': URL + a['url']}})
     body = f'''<main class="wrap art"><article><div class="crumbs"><a href="/">Home</a> › <a href="/{a["game"]}/">{e(g["name"])}</a> › <a href="/{"guides" if a["category"]=="guide" else "news"}/">{a["category"].title()}</a></div>
 <span class="tag {"y" if a["category"]=="guide" else ""}">{e(g["short"])} · {a["category"].title()}</span><h1 class="d">{e(a["title"])}</h1>
-<div class="meta">By {NAME} Staff · <time datetime="{a["date"]}">{fmt(a["date"], True)}</time>{upd} · {a["mins"]} min read</div>
-<img class="heroimg" src="{a["img"]}" alt="{e(a["title"])}" width="1280" height="720">{f'<div class="update-note"><b>Update:</b> {a["update_html"]}</div>' if a['update_html'] else ''}<div class="body">{a["html"]}</div>
+<div class="meta">By <a href="/about/">{NAME} Staff</a> · <time datetime="{pub_iso}">{fmt(a["date"], True)}</time>{upd} · {a["mins"]} min read</div>
+<img class="heroimg" src="{a["img"]}" alt="{e(a["title"])}" width="1280" height="720" fetchpriority="high">{f'<div class="update-note"><b>Update:</b> {a["update_html"]}</div>' if a['update_html'] else ''}<div class="body">{a["html"]}</div>
 {f'<div class="sources"><h4>Sources</h4><ol>{src}</ol></div>' if src else ''}</article>
 <aside><div class="box"><h4>In this article</h4><ol>{toc}</ol></div></aside></main>
 <section class="wrap"><h2 class="st d">Read next</h2><div class="grid">{"".join(card(x) for x in related[:3])}</div></section>'''
     write(a['url'], layout(a['url'], a['title'], a['description'], body, og_img=a['img'], og_type='article',
-          extra_head=f'<meta property="article:published_time" content="{a["date"]}"><script type="application/ld+json">{ld}</script>'))
+          extra_head=f'<meta property="article:published_time" content="{pub_iso}"><meta property="article:modified_time" content="{mod_iso}"><script type="application/ld+json">{ld}</script>'))
 
 # ---------- static pages ----------
 for p in pages:
     path = f'/{p["slug"]}/'
     write(path, layout(path, p['title'], p['description'], f'<main class="wrap page"><h1 class="d">{e(p["title"])}</h1><div class="body">{p["html"]}</div></main>'))
 
-write('404.html', layout('/404', 'Page not found', 'This page does not exist.', extra_head='<meta name="robots" content="noindex">', body='<main class="wrap page"><h1 class="d">404: Wrong drop zone</h1><p>This page doesn\'t exist. <a class="btn" href="/">Back to home</a></p></main>'))
+write('404.html', layout('/404', 'Page not found', 'This page does not exist.', robots='noindex,follow', body='<main class="wrap page"><h1 class="d">404: Wrong drop zone</h1><p>This page doesn\'t exist. <a class="btn" href="/">Back to home</a></p></main>'))
 
 # default OG image = hero thumb
 shutil.copy(os.path.join(DIST, hero_a['img'].lstrip('/')), os.path.join(DIST, 'media/og-default.jpg'))
@@ -242,7 +248,7 @@ urls = [('/', NEWEST)] + [(f'/{k}/', max([a['date'] for a in articles if a['game
      + [(a['url'], as_date(a.get('updated', a['date']))) for a in articles] + [(f'/{p["slug"]}/', TODAY) for p in pages]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
      ''.join(f'  <url><loc>{URL}{u}</loc><lastmod>{d}</lastmod></url>\n' for u, d in urls) + '</urlset>\n'
-open(os.path.join(DIST, 'sitemap.xml'), 'w').write(sm)
+open(os.path.join(DIST, 'sitemap.xml'), 'w', encoding='utf-8').write(sm)
 
 # ---------- RSS 2.0 (latest 30) ----------
 def rfc822(d): return email.utils.format_datetime(datetime.datetime(d.year, d.month, d.day, 12, 0, tzinfo=datetime.timezone.utc))
@@ -257,6 +263,6 @@ rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="
        f'<lastBuildDate>{rfc822(NEWEST)}</lastBuildDate><atom:link href="{URL}/rss.xml" rel="self" type="application/rss+xml"/>\n'
        f'<image><url>{URL}/icon-512.png</url><title>{NAME}</title><link>{URL}/</link></image>\n{items}</channel>\n</rss>\n')
 open(os.path.join(DIST, 'rss.xml'), 'w', encoding='utf-8').write(rss)
-open(os.path.join(DIST, 'robots.txt'), 'w').write(f'User-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n')
+open(os.path.join(DIST, 'robots.txt'), 'w', encoding='utf-8').write(f'User-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n')
 shutil.copy(os.path.join(ROOT, 'ads.txt'), os.path.join(DIST, 'ads.txt'))
 print(f'Built {len(articles)} articles, {len(pages)} pages, {len(urls)} sitemap URLs -> {DIST}')
