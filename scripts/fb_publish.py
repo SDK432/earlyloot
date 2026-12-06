@@ -278,8 +278,11 @@ def cmd_photo(args):
     print(f"Photo {'scheduled' if sched_ts else 'published'}! post_id={post_id}")
 
     if args.comment and not sched_ts and post_id:
-        cid = _post_comment(post_id, args.comment, token)
-        print(f"First comment added! comment_id={cid}")
+        try:
+            cid = _post_comment(post_id, args.comment, token)
+            print(f"First comment added! comment_id={cid}")
+        except SystemExit as e:
+            print(f"Warning: Photo published, but first comment skipped ({e})")
     elif args.comment and sched_ts:
         print("Note: Meta API does not allow commenting on unpublished scheduled posts until they go live.")
 
