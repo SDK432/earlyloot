@@ -38,10 +38,10 @@ Exact spelling on every single word, clean publish-ready 16:9 horizontal poster 
 ```
 
 ## 4. Daily Publishing Schedule & 1-to-1 Sync Rule (America/Guayaquil, UTC-5)
-- **4 posts/day:** **9:00 AM**, **12:00 PM**, **3:00 PM**, and **6:00 PM**.
+- **3 posts/day:** **12:00 PM**, **3:00 PM**, and **6:00 PM**.
 - **STRICT 1-TO-1 SYNC RULE:** Every slot MUST publish the **EXACT SAME news story** and the **EXACT SAME 16:9 Google Flow artwork** on both `earlyloot.com` and Facebook — NEVER post a different game/story on Facebook than the one just published on the web!
 - **STRICT LINK RULE:** Wait until the `earlyloot.com` article URL returns HTTP `200` on Cloudflare, and **ALWAYS include the full `https://earlyloot.com/articles/<slug>/` link inside `--caption`** (never publish a Facebook post without its working article link).
-- **Format mix:** 3 illustrated **16:9 horizontal posts** (0 credits in Flow) + **at least 1 Reel per day** (9:16 vertical short video at **6:00 PM**).
+- **Format mix:** 2 illustrated **16:9 horizontal posts** (12:00 PM & 3:00 PM, 0 credits in Flow) + **1 Reel per day** (9:16 vertical short video at **6:00 PM**).
 - **STRICT ZERO-CREDIT RULE:** **NEVER spend Flow video credits.** Build daily Reels 100% locally on PC using `scripts/fb_reel_maker.py` (Pillow + `imageio-ffmpeg`) from **0-credit Flow images**.
 - **Publishing CLI (Meta Graph API — `$0/mo`):**
   - Verify connection: `python scripts/fb_publish.py verify`
