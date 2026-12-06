@@ -236,10 +236,52 @@ def cmd_verify(_args):
     print(f"  Followers: {info.get('followers_count', info.get('fan_count', 'N/A'))}")
 
 
+def _resolve_caption(args):
+    if getattr(args, "caption_file", ""):
+        if not os.path.exists(args.caption_file):
+            raise SystemExit(f"Caption file not found: {args.caption_file}")
+        with open(args.caption_file, encoding="utf-8") as f:
+            text = f.read().strip()
+        if not text:
+            raise SystemExit(f"Caption file is empty: {args.caption_file}")
+        return text
+    if not getattr(args, "caption", ""):
+        raise SystemExit("Either --caption or --caption-file is required.")
+    return args.caption.replace("\\n", "\n")
+
+
+def cmd_check_url(args):
+    import time
+    deadline = time.time() + max(0, args.wait_seconds)
+    attempt = 0
+    while True:
+        attempt += 1
+        code = 0
+        try:
+            req = urllib.request.Request(
+                args.url,
+                method="GET",
+                headers={"User-Agent": "EarlyLoot-Publisher/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                code = resp.getcode()
+        except urllib.error.HTTPError as err:
+            code = err.code
+        except Exception as err:
+            print(f"[attempt {attempt}] error checking {args.url}: {err}")
+        print(f"{code} {args.url}", flush=True)
+        if code == 200:
+            return
+        if time.time() >= deadline:
+            raise SystemExit(f"URL did not return HTTP 200 (last status: {code}): {args.url}")
+        time.sleep(max(5, args.interval))
+
+
 def cmd_edit(args):
     sec = load_secrets()
+    caption = _resolve_caption(args)
     payload = urllib.parse.urlencode({
-        "message": args.caption,
+        "message": caption,
         "access_token": sec["page_access_token"],
     }).encode("utf-8")
     res = _http_json(f"{GRAPH_BASE}/{args.post_id}", method="POST", data=payload)
@@ -266,8 +308,9 @@ def cmd_photo(args):
     token = sec["page_access_token"]
     page_id = sec["page_id"]
 
+    caption = _resolve_caption(args)
     fields = {
-        "caption": args.caption,
+        "caption": caption,
         "access_token": token,
     }
     sched_ts = _parse_schedule_ts(args.schedule)
@@ -296,7 +339,7 @@ def cmd_photo(args):
     elif args.comment and sched_ts:
         print("Note: Meta API does not allow commenting on unpublished scheduled posts until they go live.")
 
-    _append_log("photo", args.slug, post_id, args.schedule or "now", args.caption)
+    _append_log("photo", args.slug, post_id, args.schedule or "now", fields["caption"])
 
 
 def cmd_reel(args):
@@ -336,10 +379,11 @@ def cmd_reel(args):
 
     # Phase 3: Finish & publish (or schedule)
     sched_ts = _parse_schedule_ts(args.schedule)
+    caption = _resolve_caption(args)
     fin_fields = {
         "upload_phase": "finish",
         "video_id": video_id,
-        "description": args.caption,
+        "description": caption,
         "access_token": token,
     }
     if sched_ts:
@@ -360,7 +404,7 @@ def cmd_reel(args):
         except SystemExit as e:
             print(f"Warning: Reel published, but first comment failed ({e})")
 
-    _append_log("reel", args.slug, post_id, args.schedule or "now", args.caption)
+    _append_log("reel", args.slug, post_id, args.schedule or "now", fin_fields["description"])
 
 
 def main():
@@ -380,23 +424,31 @@ def main():
     sub.add_parser("verify", help="Verify Facebook Page API credentials")
     sub.add_parser("status", help="Show today's logged Facebook posts")
 
+    p_cu = sub.add_parser("check-url", help="Check (or poll until) a URL returns HTTP 200")
+    p_cu.add_argument("url")
+    p_cu.add_argument("--wait-seconds", type=int, default=0, help="Max seconds to poll until HTTP 200")
+    p_cu.add_argument("--interval", type=int, default=30, help="Seconds between polls")
+
     p_ph = sub.add_parser("photo", help="Publish or schedule a 16:9 photo post")
     p_ph.add_argument("--image", required=True)
-    p_ph.add_argument("--caption", required=True)
+    p_ph.add_argument("--caption", default="")
+    p_ph.add_argument("--caption-file", default="")
     p_ph.add_argument("--comment", default="", help="Optional first comment (e.g. article link)")
     p_ph.add_argument("--slug", default="")
     p_ph.add_argument("--schedule", default="", help='Optional UTC-5 time: "YYYY-MM-DD HH:MM"')
 
     p_rl = sub.add_parser("reel", help="Publish or schedule a 9:16 Reel")
     p_rl.add_argument("--video", required=True)
-    p_rl.add_argument("--caption", required=True)
+    p_rl.add_argument("--caption", default="")
+    p_rl.add_argument("--caption-file", default="")
     p_rl.add_argument("--comment", default="", help="Optional first comment (e.g. article link)")
     p_rl.add_argument("--slug", default="")
     p_rl.add_argument("--schedule", default="", help='Optional UTC-5 time: "YYYY-MM-DD HH:MM"')
 
     p_ed = sub.add_parser("edit", help="Update caption/message of an existing Facebook post")
     p_ed.add_argument("--post-id", required=True)
-    p_ed.add_argument("--caption", required=True)
+    p_ed.add_argument("--caption", default="")
+    p_ed.add_argument("--caption-file", default="")
 
     args = ap.parse_args()
     {
@@ -405,6 +457,7 @@ def main():
         "exchange-token": cmd_exchange_token,
         "verify": cmd_verify,
         "status": cmd_status,
+        "check-url": cmd_check_url,
         "photo": cmd_photo,
         "reel": cmd_reel,
         "edit": cmd_edit,
