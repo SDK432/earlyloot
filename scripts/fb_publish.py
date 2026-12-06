@@ -236,6 +236,16 @@ def cmd_verify(_args):
     print(f"  Followers: {info.get('followers_count', info.get('fan_count', 'N/A'))}")
 
 
+def cmd_edit(args):
+    sec = load_secrets()
+    payload = urllib.parse.urlencode({
+        "message": args.caption,
+        "access_token": sec["page_access_token"],
+    }).encode("utf-8")
+    res = _http_json(f"{GRAPH_BASE}/{args.post_id}", method="POST", data=payload)
+    print(f"Post updated! post_id={args.post_id} result={res}")
+
+
 def cmd_status(_args):
     today = datetime.datetime.now(TZ_LOCAL).strftime("%Y-%m-%d")
     rows = []
@@ -384,6 +394,10 @@ def main():
     p_rl.add_argument("--slug", default="")
     p_rl.add_argument("--schedule", default="", help='Optional UTC-5 time: "YYYY-MM-DD HH:MM"')
 
+    p_ed = sub.add_parser("edit", help="Update caption/message of an existing Facebook post")
+    p_ed.add_argument("--post-id", required=True)
+    p_ed.add_argument("--caption", required=True)
+
     args = ap.parse_args()
     {
         "setup": cmd_setup,
@@ -393,6 +407,7 @@ def main():
         "status": cmd_status,
         "photo": cmd_photo,
         "reel": cmd_reel,
+        "edit": cmd_edit,
     }[args.cmd](args)
 
 
