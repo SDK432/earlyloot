@@ -3,7 +3,7 @@ title: Privacy Policy
 slug: privacy
 description: How EarlyLoot collects and uses data, including cookies, Google Analytics and Google advertising, and how to opt out.
 ---
-*Last updated: November 2, 2026*
+*Last updated: December 5, 2026*
 
 This Privacy Policy explains what information **EarlyLoot** ("we", "us") collects when you visit **earlyloot.com**, how it is used, and the choices you have. EarlyLoot is run by Ricardo Aules. If you have any questions, email us at [y2rick432@gmail.com](mailto:y2rick432@gmail.com).
 
@@ -28,7 +28,7 @@ You can learn more in [How Google uses information from sites or apps that use i
 
 ### Advertising, Google AdSense and the DoubleClick cookie
 
-EarlyLoot may display ads served by **Google AdSense** and other third-party vendors. Please note:
+This site uses **Google AdSense** to display ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Please note:
 
 - Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website and other websites.
 - Google's use of advertising cookies, including the **DoubleClick cookie** (and cookies on domains such as `doubleclick.net` and `googlesyndication.com`), enables Google and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.

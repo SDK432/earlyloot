@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EarlyLoot static site builder.
 content/articles/*.md + content/pages/*.md + site.yml  ->  dist/
-Also renders thumbnails (scripts/thumbs.py), sitemap.xml, rss.xml, robots.txt, favicons.
+Also renders thumbnails (scripts/thumbs.py), sitemap.xml, rss.xml, robots.txt, ads.txt, favicons.
 The homepage hero, "Latest" grids and per-game sections are generated from the newest articles (no manual edits).
 Usage: python3 scripts/build.py [--no-thumbs] [--drafts]"""
 import os, re, sys, json, shutil, datetime, html, glob, csv, email.utils
@@ -111,10 +111,11 @@ favicons()
 # ---------- templates ----------
 NAV = [('MW4', '/mw4/'), ('ARC Raiders', '/arc-raiders/'), ('GTA VI', '/gta6/'), ('Guides', '/guides/'), ('News', '/news/')]
 
-# Google Analytics 4 (property "EarlyLoot"). Must stay in layout() so every page is tracked.
+# Google Analytics 4 (property "EarlyLoot") and AdSense Auto ads. Must stay in layout() so every page includes them.
 GA_ID = 'G-NTL0BRKWXM'
 GA_TAG = (f'<!-- Google tag (gtag.js) -->\n<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>\n'
           f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>\n")
+ADSENSE_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9812386281111905" crossorigin="anonymous"></script>\n'
 
 def logo(): return 'Early<b>Loot</b>'
 
@@ -123,7 +124,7 @@ def layout(path, title, desc, body, og_img=None, og_type='website', extra_head='
     img = URL + (og_img or '/media/og-default.jpg')
     navh = ''.join(f'<a href="{u}"{" class=on" if path.startswith(u) else ""}>{n}</a>' for n, u in NAV)
     full_title = title if title.startswith(NAME) else f'{title} | {NAME}'
-    return f'''<!doctype html><html lang="en"><head>{GA_TAG}<meta charset="utf-8">
+    return f'''<!doctype html><html lang="en"><head>{GA_TAG}{ADSENSE_TAG}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{canon}"><meta name="theme-color" content="#0b0d12">
@@ -257,4 +258,5 @@ rss = (f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="
        f'<image><url>{URL}/icon-512.png</url><title>{NAME}</title><link>{URL}/</link></image>\n{items}</channel>\n</rss>\n')
 open(os.path.join(DIST, 'rss.xml'), 'w', encoding='utf-8').write(rss)
 open(os.path.join(DIST, 'robots.txt'), 'w').write(f'User-agent: Mediapartners-Google\nAllow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n')
+shutil.copy(os.path.join(ROOT, 'ads.txt'), os.path.join(DIST, 'ads.txt'))
 print(f'Built {len(articles)} articles, {len(pages)} pages, {len(urls)} sitemap URLs -> {DIST}')
