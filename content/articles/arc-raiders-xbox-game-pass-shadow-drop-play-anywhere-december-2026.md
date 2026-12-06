@@ -5,7 +5,7 @@ game: arc-raiders
 category: news
 date: 2026-12-06
 description: "Embark Studios and Microsoft surprise-launched ARC Raiders on Xbox Game Pass Ultimate, Premium and PC with Play Anywhere right before Dec 8's Ceasefire PvE mode."
-thumb: {style: v2, label: "ARC RAIDERS", lines: ["GAME PASS", "OUT NOW"], key: 0, theme: ice, character: arc-raider-rick-02.png, side: right, bg: media/screenshots/arc-raiders/clean/arc-06.jpg, bg_mode: full, badge: "NEW"}
+thumb: {style: flow}
 sources:
   - {name: "Xbox Game Pass Catalog — Microsoft", url: "https://www.xbox.com/en-US/xbox-game-pass/games"}
   - {name: "ARC Raiders Official News — Embark Studios", url: "https://arcraiders.com/news"}

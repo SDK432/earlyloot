@@ -78,7 +78,9 @@ os.makedirs(cache, exist_ok=True)
 for a in articles:
     t = a.get('thumb') or {}
     out = os.path.join(cache, a['slug'] + '.jpg')
-    if '--no-thumbs' not in ARGS or not os.path.exists(out):
+    if t.get('style') == 'flow' and os.path.exists(out):
+        pass  # Keep custom Google Flow 16:9 artwork as-is (do not overwrite with Pillow)
+    elif '--no-thumbs' not in ARGS or not os.path.exists(out):
         words = a['title'].split()
         if t.get('style') == 'v2':
             thumbs_v2.render(out, t.get('lines') or [t.get('line1', ''), t.get('line2', '')], int(t.get('key', 0)),

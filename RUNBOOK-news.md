@@ -43,7 +43,18 @@ python3 scripts/new_article.py <mw4|arc-raiders|gta6> news "SEO Title"   # creat
 - Don't copy sentences from sources. Quote briefly, with quotation marks and attribution.
 - No official logos, cover art, key art or wallpapers anywhere.
 
-## 3. Thumbnail (style v2, 1280x720)
+## 3. Thumbnail — OFFICIAL NEW RULE (Dec 6, 2026): Google Flow 16:9 Illustrated Style (`style: flow`, 0 credits)
+**NEVER use old Pillow cutouts (`thumbs_v2.py` / `thumbs.py`) for new articles.** Every new EarlyLoot article uses **ONE unified 16:9 cel-shaded comic-book key-art poster generated in Google Flow (`max_credits: 0`)** for BOTH `earlyloot.com` (`media/thumbs/<slug>.jpg`) AND Facebook (`RUNBOOK-facebook.md`):
+- Front matter:
+  ```yaml
+  thumb: {style: flow}
+  ```
+- Generate the 16:9 poster in Google Flow (`flow_generate`, `type: "image"`, `max_credits: 0`, `reference_images: ["C:\\Users\\y2ric\\.gemini\\antigravity\\scratch\\earlyloot\\media\\fb-style-ref-16x9.jpg"]`) following `RUNBOOK-facebook.md`.
+- Visually inspect the downloaded image (`read_file`) to confirm 100% spelling, correct topic, and zero official logos.
+- Save the verified 16:9 image directly to `media/thumbs/<slug>.jpg` (so `scripts/build.py` preserves it untouched on Cloudflare Workers thanks to `style: flow`).
+- Reuse that exact same verified image for the Facebook post via `scripts/fb_publish.py photo`.
+
+### Legacy v2 Thumbnail Notes (archived — do not use for new posts)
 Front matter:
 ```yaml
 thumb: {style: v2, label: "GTA VI", lines: ["RADIO", "REVEALED"], key: 0, theme: neon, bg: media/characters/gta6-<scene>.jpg, bg_mode: full, side: left, badge: "NEW"}
