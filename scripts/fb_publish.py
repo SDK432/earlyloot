@@ -135,12 +135,38 @@ def _append_log(kind, slug, post_id, scheduled_for, caption):
         ])
 
 
-def _post_comment(target_id, comment_text, token):
+def _post_comment(target_id, comment_text, token, page_id="", fallback_ids=None):
     if not comment_text:
         return None
-    payload = urllib.parse.urlencode({"message": comment_text, "access_token": token}).encode("utf-8")
-    res = _http_json(f"{GRAPH_BASE}/{target_id}/comments", method="POST", data=payload)
-    return res.get("id")
+    candidates = [target_id]
+    if page_id and target_id and "_" not in str(target_id):
+        candidates.append(f"{page_id}_{target_id}")
+    for fid in (fallback_ids or []):
+        if fid and fid not in candidates:
+            candidates.append(fid)
+    last_err = None
+    for cid_target in candidates:
+        payload = urllib.parse.urlencode({"message": comment_text, "access_token": token}).encode("utf-8")
+        try:
+            res = _http_json(f"{GRAPH_BASE}/{cid_target}/comments", method="POST", data=payload)
+            return res.get("id")
+        except SystemExit as err:
+            last_err = err
+    if last_err:
+        raise last_err
+    return None
+
+
+def _resolve_comment(args):
+    if getattr(args, "comment_file", ""):
+        if not os.path.exists(args.comment_file):
+            raise SystemExit(f"Comment file not found: {args.comment_file}")
+        with open(args.comment_file, encoding="utf-8") as f:
+            text = f.read().strip()
+        if not text:
+            raise SystemExit(f"Comment file is empty: {args.comment_file}")
+        return text
+    return (getattr(args, "comment", "") or "").replace("\\n", "\n").strip()
 
 
 def cmd_setup(_args):
@@ -277,6 +303,22 @@ def cmd_check_url(args):
         time.sleep(max(5, args.interval))
 
 
+def cmd_comment(args):
+    sec = load_secrets()
+    comment_text = _resolve_comment(args)
+    if not comment_text:
+        raise SystemExit("Either --comment or --comment-file is required.")
+    cid = _post_comment(args.post_id, comment_text, sec["page_access_token"], page_id=sec["page_id"])
+    print(f"Comment added! comment_id={cid}")
+
+
+def cmd_delete(args):
+    sec = load_secrets()
+    q = urllib.parse.urlencode({"access_token": sec["page_access_token"]})
+    res = _http_json(f"{GRAPH_BASE}/{args.post_id}?{q}", method="DELETE")
+    print(f"Deleted! post_id={args.post_id} result={res}")
+
+
 def cmd_edit(args):
     sec = load_secrets()
     caption = _resolve_caption(args)
@@ -330,13 +372,14 @@ def cmd_photo(args):
     post_id = res.get("post_id") or res.get("id")
     print(f"Photo {'scheduled' if sched_ts else 'published'}! post_id={post_id}")
 
-    if args.comment and not sched_ts and post_id:
+    comment_text = _resolve_comment(args)
+    if comment_text and not sched_ts and post_id:
         try:
-            cid = _post_comment(post_id, args.comment, token)
+            cid = _post_comment(post_id, comment_text, token, page_id=page_id)
             print(f"First comment added! comment_id={cid}")
         except SystemExit as e:
             print(f"Warning: Photo published, but first comment skipped ({e})")
-    elif args.comment and sched_ts:
+    elif comment_text and sched_ts:
         print("Note: Meta API does not allow commenting on unpublished scheduled posts until they go live.")
 
     _append_log("photo", args.slug, post_id, args.schedule or "now", fields["caption"])
@@ -397,9 +440,12 @@ def cmd_reel(args):
     post_id = fin_res.get("post_id") or video_id
     print(f"Reel {'scheduled' if sched_ts else 'published'}! video_id={video_id} post_id={post_id}")
 
-    if args.comment and not sched_ts and post_id:
+    comment_text = _resolve_comment(args)
+    if comment_text and not sched_ts and post_id:
+        import time
+        time.sleep(2)
         try:
-            cid = _post_comment(post_id, args.comment, token)
+            cid = _post_comment(post_id, comment_text, token, page_id=page_id, fallback_ids=[video_id])
             print(f"First comment added! comment_id={cid}")
         except SystemExit as e:
             print(f"Warning: Reel published, but first comment failed ({e})")
@@ -434,6 +480,7 @@ def main():
     p_ph.add_argument("--caption", default="")
     p_ph.add_argument("--caption-file", default="")
     p_ph.add_argument("--comment", default="", help="Optional first comment (e.g. article link)")
+    p_ph.add_argument("--comment-file", default="", help="File containing first comment text")
     p_ph.add_argument("--slug", default="")
     p_ph.add_argument("--schedule", default="", help='Optional UTC-5 time: "YYYY-MM-DD HH:MM"')
 
@@ -442,6 +489,7 @@ def main():
     p_rl.add_argument("--caption", default="")
     p_rl.add_argument("--caption-file", default="")
     p_rl.add_argument("--comment", default="", help="Optional first comment (e.g. article link)")
+    p_rl.add_argument("--comment-file", default="", help="File containing first comment text")
     p_rl.add_argument("--slug", default="")
     p_rl.add_argument("--schedule", default="", help='Optional UTC-5 time: "YYYY-MM-DD HH:MM"')
 
@@ -449,6 +497,14 @@ def main():
     p_ed.add_argument("--post-id", required=True)
     p_ed.add_argument("--caption", default="")
     p_ed.add_argument("--caption-file", default="")
+
+    p_cm = sub.add_parser("comment", help="Add a comment to an existing Facebook post or Reel")
+    p_cm.add_argument("--post-id", required=True)
+    p_cm.add_argument("--comment", default="")
+    p_cm.add_argument("--comment-file", default="")
+
+    p_dl = sub.add_parser("delete", help="Delete an existing Facebook post or Reel")
+    p_dl.add_argument("--post-id", required=True)
 
     args = ap.parse_args()
     {
@@ -461,6 +517,8 @@ def main():
         "photo": cmd_photo,
         "reel": cmd_reel,
         "edit": cmd_edit,
+        "comment": cmd_comment,
+        "delete": cmd_delete,
     }[args.cmd](args)
 
 
