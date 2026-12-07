@@ -404,21 +404,58 @@ def cmd_reel(args):
     if not video_id:
         raise SystemExit(f"Failed to start Reel upload: {start_res}")
 
-    # Phase 2: Binary upload
-    with open(args.video, "rb") as fh:
-        video_bytes = fh.read()
-    _http_json(
-        upload_url,
-        method="POST",
-        data=video_bytes,
-        headers={
-            "Authorization": f"OAuth {token}",
-            "offset": "0",
-            "file_size": str(file_size),
-            "Content-Type": "application/octet-stream",
-        },
-        timeout=300,
-    )
+    # Phase 2: Binary upload via curl (uses native TLS/HTTP2 matching Meta's Reels API docs; falls back to http.client)
+    import shutil
+    import subprocess
+    curl_bin = shutil.which("curl.exe") or shutil.which("curl")
+    if curl_bin:
+        res_c = subprocess.run(
+            [
+                curl_bin, "-sS", "-X", "POST", upload_url,
+                "-H", f"Authorization: OAuth {token}",
+                "-H", "offset: 0",
+                "-H", f"file_size: {file_size}",
+                "-H", "Content-Type: application/octet-stream",
+                "--data-binary", f"@{args.video}",
+                "--max-time", "300",
+                "-w", "\n%{http_code}",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        if res_c.returncode != 0:
+            raise SystemExit(f"Meta Reel upload failed (curl exit {res_c.returncode}): {res_c.stderr.strip()}")
+        parts = res_c.stdout.rsplit("\n", 1)
+        raw_up = parts[0].strip() if len(parts) == 2 else res_c.stdout.strip()
+        status_code = int(parts[1].strip()) if len(parts) == 2 and parts[1].strip().isdigit() else 0
+        if status_code >= 400 or (raw_up and '"success":false' in raw_up.replace(" ", "").lower()):
+            raise SystemExit(f"Meta Reel upload error (HTTP {status_code}): {raw_up}")
+    else:
+        import http.client
+        parsed = urllib.parse.urlsplit(upload_url)
+        path_q = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+        conn = http.client.HTTPSConnection(parsed.netloc, timeout=180)
+        try:
+            conn.putrequest("POST", path_q)
+            conn.putheader("Authorization", f"OAuth {token}")
+            conn.putheader("offset", "0")
+            conn.putheader("file_size", str(file_size))
+            conn.putheader("Content-Type", "application/octet-stream")
+            conn.putheader("Content-Length", str(file_size))
+            conn.endheaders()
+            with open(args.video, "rb") as fh:
+                while True:
+                    chunk = fh.read(65536)
+                    if not chunk:
+                        break
+                    conn.send(chunk)
+            resp = conn.getresponse()
+            raw_up = resp.read().decode("utf-8", errors="replace")
+            if resp.status >= 400:
+                raise SystemExit(f"Meta Reel upload error (HTTP {resp.status}): {raw_up}")
+        finally:
+            conn.close()
 
     # Phase 3: Finish & publish (or schedule)
     sched_ts = _parse_schedule_ts(args.schedule)

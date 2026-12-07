@@ -462,7 +462,7 @@ def build_narrated_reel(scenes, out_path, game="mw4", badge="NEWS", cta="Comment
                 "-filter_complex", ";".join(fg_parts),
                 "-map", "[vout]",
                 "-t", f"{scene_dur:.3f}",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "20",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "24", "-maxrate", "1400k", "-bufsize", "2800k",
                 "-r", str(fps),
                 clip_file,
             ]
