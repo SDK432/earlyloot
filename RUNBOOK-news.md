@@ -49,7 +49,7 @@ python3 scripts/new_article.py <mw4|arc-raiders|gta6> news "SEO Title"   # creat
   ```yaml
   thumb: {style: flow}
   ```
-- Generate the 16:9 poster in Google Flow (`flow_generate`, `type: "image"`, `max_credits: 0`, `reference_images: ["C:\\Users\\y2ric\\.gemini\\antigravity\\scratch\\earlyloot\\media\\fb-style-ref-16x9.jpg"]`) following `RUNBOOK-facebook.md`.
+- Generate the 16:9 poster **100% from scratch** in Google Flow (`flow_generate`, `type: "image"`, `max_credits: 0`, **NO `reference_images`** so Flow never clones old poses) following `RUNBOOK-facebook.md`, with a unique camera angle and scene specific to that story.
 - Visually inspect the downloaded image (`read_file`) to confirm 100% spelling, correct topic, and zero official logos.
 - Save the verified 16:9 image directly to `media/thumbs/<slug>.jpg` (so `scripts/build.py` preserves it untouched on Cloudflare Workers thanks to `style: flow`).
 - Reuse that exact same verified image for the Facebook post via `scripts/fb_publish.py photo`.

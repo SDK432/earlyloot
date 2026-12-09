@@ -19,22 +19,21 @@ Official visual standard for **EarlyLoot** Facebook posts, aligned 100% with `ea
 | **ARC Raiders** | `ice` | Electric cyan `#00E5FF` → Cobalt `#1876FF` | Original retro-futuristic scavenger raider (vintage visor helmet, backpack, rugged sci-fi rifle), misty industrial domes, mechanical drones |
 
 ## 3. Master Flow Prompt Template (`flow_generate`, `type: "image"`, `max_credits: 0`)
-Always attach `media/fb-style-ref-16x9.jpg` in `reference_images` (omit `aspect_ratio` so Flow stays on its `16:9` composer):
+**NEVER attach `media/fb-style-ref-16x9.jpg` in `reference_images`** (attaching a fixed reference makes Flow clone the same standing pose across posts). Always generate **100% from scratch** (omit `reference_images` and omit `aspect_ratio` while keeping Flow's composer on `16:9` Landscape) with a **completely unique camera angle, setting, and action pose** tailored to that exact story — never repeat a standing front-facing character pose or reuse the previous post's composition:
 
 ```text
-16:9 horizontal social media poster matching the exact layout, cel-shaded comic-book key-art illustration style, thick dark ink outlines, slanted condensed display typography, glowing diagonal slash accents, vertical bar fact callout, and header/footer branding of the reference image, adapted into a <THEME_COLORS> theme for <GAME>.
-Top-left: exact same dark rounded pill with bright neon-lime green border reading 'EARLYLOOT' ('EARLY' in white, 'LOOT' in neon lime green).
-Top-right: exact same bright yellow rounded pill reading '<TAG>' in bold black uppercase.
-Left side artwork: <ORIGINAL_CHARACTER_AND_SCENE_DESCRIPTION>.
-Right side transitions smoothly into deep dark shadow behind the bold slanted condensed display typography:
+16:9 horizontal widescreen gaming news poster in dramatic high-contrast graphic-novel comic key-art illustration style with bold ink lines and cinematic lighting, adapted into a <THEME_COLORS> theme for <GAME>.
+Completely original scene and camera angle (varied per post — e.g., low-angle indoor ambush, over-the-shoulder action, dramatic vehicle chase, cockpit/HUD view, rooftop vantage, close-up tactical prop): <UNIQUE_STORY_SPECIFIC_SCENE_AND_ACTION>.
+Right side transitions smoothly into deep dark shadow behind bold slanted condensed uppercase display typography:
 top title '<GAME_TITLE>' ('<WHITE_PART>' in crisp white, '<ACCENT_PART>' in <THEME_GRADIENT> with thick black outline),
 directly below in white italic '<LINE_1>',
 a sharp glowing <ACCENT_COLOR> diagonal slash underneath,
 then in massive bright yellow italic with thick black outline '<YELLOW_HOOK_LINE>',
-and a second glowing <ACCENT_COLOR> diagonal slash underneath.
-Below the second slash, a vertical <ACCENT_COLOR> accent bar beside clean white bold text: '<SHORT_FACT>'.
-Bottom edge: exact same full-width bright yellow rounded pill CTA reading in bold black text: '<ENGAGEMENT_CTA>'.
-Exact spelling on every single word, clean publish-ready 16:9 horizontal poster with zero official game logos.
+followed by a vertical <ACCENT_COLOR> accent bar beside clean white bold text: '<SHORT_FACT>'.
+Top-left corner: compact dark rounded pill with bright neon-lime green border reading 'EARLYLOOT' ('EARLY' in white, 'LOOT' in neon lime green).
+Top-right corner: bright yellow rounded pill reading '<TAG>' in bold black uppercase.
+Bottom edge: full-width bright yellow rounded pill CTA reading in bold black text: '<ENGAGEMENT_CTA>'.
+Exact spelling on every single word, clean publish-ready 16:9 horizontal widescreen poster with zero official game logos.
 ```
 
 ## 4. Daily Publishing Schedule & 1-to-1 Sync Rule (America/Guayaquil, UTC-5)
