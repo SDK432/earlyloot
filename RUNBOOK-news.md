@@ -27,13 +27,23 @@ Prioritize **GTA VI** and **MW4/Warzone** across the 3 daily slots (12 PM, 3 PM,
   - Also run `ls content/articles` and `rg -il "<keyword>" content/articles`.
 - Pick the single biggest, verifiable story. Skip leaks, rumours and datamines (or clearly label them as unconfirmed; never present them as fact).
 
-## 2. Write (400–600 words, English, original)
+## 2. Write (Original, High-Value Content — AdSense Quality Standard)
 ```bash
-python3 scripts/new_article.py <mw4|arc-raiders|gta6> news "SEO Title"   # creates a draft skeleton
+python3 scripts/new_article.py <mw4|arc-raiders|gta6> <news|guide> "SEO Title"   # creates a draft skeleton
 ```
+- **Target length & depth (never thin content):**
+  - **News (`category: news`):** **600–900 words** (never < 500 words). Do not just summarize a press release: add a **"Meta / Player Impact"** section comparing it to previous patches or releases and explaining what players should do next.
+  - **Guides & Meta Loadouts (`category: guide`):** **900–1,400 words**. Prioritize **MW4 / Warzone Meta Weapons & Loadouts** (modeled on top monetized sites like CharlieINTEL, Dexerto, and CODMunity) and deep GTA VI / ARC Raiders guides. Aim for at least **1 deep guide or meta loadout every 1–2 days** alongside daily news.
+- **Required structure for Warzone / MW4 Meta Loadout guides (`category: guide`):**
+  1. **SEO Title:** `Best [Weapon] Warzone Loadout: Attachments, Perks & Class Setup` (or top meta tier list).
+  2. **Meta Context:** Why the weapon dominates right now (recent buffs/nerfs, pick rate, TTK/role).
+  3. **Attachment Table:** Markdown table (`Slot | Attachment | Role`) covering all 5+ meta attachments.
+  4. **Full Class Setup:** Secondary pairing, Perks, Lethal, Tactical, and Field Upgrade.
+  5. **How to Unlock & Playstyle Tips:** Recoil control, ideal engagement range, and positioning.
+  6. **Alternatives & FAQ:** 1–2 backup weapons + 3–4 short FAQ questions players search for.
 - Fill in the front matter:
   - `title` is the longer SEO title, punchy and accurate. Example: "GTA 6 Radio Stations Revealed: Flash FM Returns, …".
-  - Also set `slug`, `game`, `category: news`, `date: YYYY-MM-DD` (today; future dates are hidden until that day), `description` (max ~155 characters), `sources` (first source = the primary official URL) and `thumb` (see 3).
+  - Also set `slug`, `game`, `category: news` (or `guide`), `date: YYYY-MM-DD` (today; future dates are hidden until that day), `description` (max ~155 characters), `sources` (first source = the primary official URL) and `thumb` (see 3).
   - **Remove `draft: true`** so the post publishes.
 - Body:
   - A lead paragraph with the key fact, the date and an inline link to the official source.
