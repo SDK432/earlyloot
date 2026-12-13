@@ -10,6 +10,7 @@ Times: America/Guayaquil (UTC-5).
 cd /workspace/earlyloot && git pull --ff-only   # (pull is public, no token needed)
 python3 scripts/published.py today                # how many already went out today (target: 3)
 ```
+**STRICT SLOT SCHEDULE (UTC-5):** 3 topics/day at **12:00 PM** (photo), **3:00 PM** (photo), and **6:00 PM** (Reel). Never publish more than 1 article before 14:30, never more than 2 before 17:30, and never publish the Reel before 17:30. If a slot was missed, recover it at **9:00 PM** so every day finishes with 3 topics without bunching them together.
 Prioritize **GTA VI** and **MW4/Warzone** across the 3 daily slots (12 PM, 3 PM, 6 PM), rotating between those two. Use **ARC Raiders** ONLY as a fallback when there is no fresh verifiable news for either GTA VI or MW4/Warzone. Freshness beats rotation.
 
 ## 1. Find news (last 24–48 h)

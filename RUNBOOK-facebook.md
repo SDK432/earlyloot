@@ -37,7 +37,12 @@ Exact spelling on every single word, clean publish-ready 16:9 horizontal widescr
 ```
 
 ## 4. Daily Publishing Schedule & 1-to-1 Sync Rule (America/Guayaquil, UTC-5)
-- **3 posts/day:** **12:00 PM**, **3:00 PM**, and **6:00 PM**.
+- **3 posts/day — STRICT FIXED SLOTS:** **12:00 PM** (16:9 static photo), **3:00 PM** (16:9 static photo), and **6:00 PM** (9:16 Narrated Reel).
+- **STRICT SLOT CAP (NEVER BUNCH POSTS TOGETHER):**
+  - **12:00 PM slot (`< 14:30`):** Max **1** post logged today. Always 16:9 static photo.
+  - **3:00 PM slot (`14:30–17:29`):** Max **2** posts logged today. Always 16:9 static photo — **NEVER publish a Reel at 3:00 PM**, even if 0 Reels are logged yet! If 2 posts are already logged before 17:30, STOP immediately.
+  - **6:00 PM slot (`17:30–20:29`):** Max **3** posts logged today. This 3rd post is the **daily 9:16 Narrated Reel**.
+  - **9:00 PM recovery slot (`>= 20:30`):** ONLY if a scheduled slot was missed earlier and fewer than 3 posts are logged today, publish the missing post(s) (3 total/day).
 - **STRICT 1-TO-1 SYNC RULE:** Every slot MUST publish the **EXACT SAME news story** and the **EXACT SAME 16:9 Google Flow artwork** on both `earlyloot.com` and Facebook — NEVER post a different game/story on Facebook than the one just published on the web!
 - **STRICT LINK-IN-FIRST-COMMENT RULE (Updated Dec 6, 2026):** Wait until the `earlyloot.com` article URL returns HTTP `200` on Cloudflare. **NEVER place external URLs in the main post caption** (Facebook throttles reach on posts with links in the body). Instead, end the main caption (`preview/fb-caption.txt`) with `"Full story link in the first comment!"` and ALWAYS pass the full `https://earlyloot.com/articles/<slug>/` link in the **first comment** via `--comment-file preview/fb-comment.txt`.
 - **Format mix:** 2 illustrated **16:9 horizontal posts** (12:00 PM & 3:00 PM, 0 credits in Flow) + **1 Narrated Reel per day** (9:16 vertical short video at **6:00 PM**).
