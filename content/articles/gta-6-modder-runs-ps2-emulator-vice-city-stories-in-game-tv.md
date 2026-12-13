@@ -4,7 +4,6 @@ slug: gta-6-modder-runs-ps2-emulator-vice-city-stories-in-game-tv
 game: gta6
 category: news
 date: 2026-12-13
-draft: true
 description: "Modder Sword got a live PS2 emulator (PS6SX2) running GTA: Vice City Stories inside GTA 6's in-game television on a jailbroken PS5 Pro."
 thumb: {style: flow}
 sources:
