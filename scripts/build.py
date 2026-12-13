@@ -189,27 +189,62 @@ write('/', layout('/', f'{NAME}: News & Guides for GTA VI, MW4 / Warzone and ARC
       f'<main class="wrap">{hero}<section><h2 class="st d"><a href="/news/">Latest news</a></h2><div class="grid">{latest}</div></section>{sections}</main>',
       og_img=hero_a['img']))
 
+# ---------- paginated hub helper ----------
+PER_PAGE = 24
+
+def render_paginated(base_path, items, title_fn, desc, header_html, og_img=None):
+    total_pages = max(1, (len(items) + PER_PAGE - 1) // PER_PAGE)
+    for page_num in range(1, total_pages + 1):
+        chunk = items[(page_num - 1) * PER_PAGE : page_num * PER_PAGE]
+        page_path = base_path if page_num == 1 else f'{base_path}page/{page_num}/'
+        prev_path = None if page_num == 1 else (base_path if page_num == 2 else f'{base_path}page/{page_num - 1}/')
+        next_path = f'{base_path}page/{page_num + 1}/' if page_num < total_pages else None
+        extra_head = ''
+        if prev_path: extra_head += f'<link rel="prev" href="{URL}{prev_path}">'
+        if next_path: extra_head += f'<link rel="next" href="{URL}{next_path}">'
+        pager = ''
+        if total_pages > 1:
+            parts = []
+            if prev_path: parts.append(f'<a href="{prev_path}">← Newer</a>')
+            parts.append(f'<span class="cur">Page {page_num} of {total_pages}</span>')
+            if next_path: parts.append(f'<a href="{next_path}">Older →</a>')
+            pager = f'<nav class="pager" aria-label="Pagination">{"".join(parts)}</nav>'
+        cards = "".join(card(a) for a in chunk) or "<p>Coverage coming soon.</p>"
+        body = f'<main class="wrap">{header_html}<div class="grid">{cards}</div>{pager}</main>'
+        write(page_path, layout(page_path, title_fn(page_num), desc, body, og_img=og_img, extra_head=extra_head))
+
 # ---------- game hubs ----------
 for gk, gv in GAMES.items():
     items = [a for a in articles if a['game'] == gk]
     dates = (f'<div class="dates"><div class="date"><small>Articles</small><span class="d">{len(items)}</span></div>'
              f'<div class="date"><small>Latest</small><span class="d">{fmt(items[0]["date"])}</span></div></div>') if items else ''
-    body = f'''<main class="wrap"><div class="hub"><span class="tag">Game hub</span><h1 class="d">{e(gv["name"])}</h1><p>{e(gv["blurb"])}</p>{dates}</div>
-<div class="grid">{"".join(card(a) for a in items) or "<p>Coverage coming soon.</p>"}</div></main>'''
-    write(f'/{gk}/', layout(f'/{gk}/', f'{gv["name"]} Guides, News & Release Dates', f'{gv["blurb"]} Guides and news from {NAME}.', body,
-          og_img=items[0]['img'] if items else None))
+    header_html = f'<div class="hub"><span class="tag">Game hub</span><h1 class="d">{e(gv["name"])}</h1><p>{e(gv["blurb"])}</p>{dates}</div>'
+    render_paginated(
+        f'/{gk}/', items,
+        lambda n, name=gv["name"]: f'{name} Guides, News & Release Dates' + (f' (Page {n})' if n > 1 else ''),
+        f'{gv["blurb"]} Guides and news from {NAME}.',
+        header_html,
+        og_img=items[0]['img'] if items else None,
+    )
 
 # ---------- category hubs ----------
-for cat, title, blurb in [('guide', 'Guides', 'Practical guides and explainers for MW4, ARC Raiders and GTA VI.'),
+for cat, title, blurb in [('guide', 'Guides', 'Practical guides, loadouts, and explainers for MW4, ARC Raiders and GTA VI.'),
                           ('news', 'News', 'The latest confirmed news for MW4, ARC Raiders and GTA VI, sourced from official announcements.')]:
     items = [a for a in articles if a['category'] == cat]
     path = f'/{title.lower()}/'
-    body = f'<main class="wrap"><div class="hub"><h1 class="d">{title}</h1><p>{blurb}</p></div><div class="grid">{"".join(card(a) for a in items)}</div></main>'
-    write(path, layout(path, f'{title}: MW4, ARC Raiders & GTA VI', blurb, body, og_img=items[0]['img'] if items else None))
+    header_html = f'<div class="hub"><h1 class="d">{title}</h1><p>{blurb}</p></div>'
+    render_paginated(
+        path, items,
+        lambda n, t=title: f'{t}: MW4, ARC Raiders & GTA VI' + (f' (Page {n})' if n > 1 else ''),
+        blurb,
+        header_html,
+        og_img=items[0]['img'] if items else None,
+    )
 
 # ---------- articles ----------
 for a in articles:
     g = GAMES[a['game']]
+    author_name = a.get('author') or 'Ricardo Aules'
     toc = ''.join(f'<li><a href="#{i}">{e(n)}</a></li>' for i, n in a['toc'])
     src = ''.join(f'<li><a href="{e(s["url"])}" target="_blank" rel="noopener">{e(s["name"])}</a></li>' for s in a.get('sources', []))
     related = [x for x in articles if x is not a and x['game'] == a['game']] + [x for x in articles if x['game'] != a['game']]
@@ -221,14 +256,17 @@ for a in articles:
                      'articleSection': g['name'],
                      'image': [{'@type': 'ImageObject', 'url': URL + a['img'], 'width': 1280, 'height': 720}],
                      'datePublished': pub_iso, 'dateModified': mod_iso,
-                     'author': {'@type': 'Organization', 'name': f'{NAME} Staff', 'url': URL + '/about/'},
+                     'author': {'@type': 'Person', 'name': author_name, 'url': URL + '/about/'},
                      'publisher': {'@type': 'Organization', 'name': NAME, 'url': URL + '/', 'sameAs': ['https://www.facebook.com/1294021153804153'], 'logo': {'@type': 'ImageObject', 'url': URL + '/icon-512.png', 'width': 512, 'height': 512}},
                      'mainEntityOfPage': {'@type': 'WebPage', '@id': URL + a['url']}})
+    author_box = (f'<div class="author-box"><strong>Written &amp; edited by {e(author_name)}</strong> · '
+                  f'Every EarlyLoot story is verified against official announcements and patch notes. '
+                  f'Read our <a href="/about/">editorial standards</a> or <a href="/contact/">send a correction</a>.</div>')
     body = f'''<main class="wrap art"><article><div class="crumbs"><a href="/">Home</a> › <a href="/{a["game"]}/">{e(g["name"])}</a> › <a href="/{"guides" if a["category"]=="guide" else "news"}/">{a["category"].title()}</a></div>
 <span class="tag {"y" if a["category"]=="guide" else ""}">{e(g["short"])} · {a["category"].title()}</span><h1 class="d">{e(a["title"])}</h1>
-<div class="meta">By <a href="/about/">{NAME} Staff</a> · <time datetime="{pub_iso}">{fmt(a["date"], True)}</time>{upd} · {a["mins"]} min read</div>
+<div class="meta">By <a href="/about/">{e(author_name)}</a> · <time datetime="{pub_iso}">{fmt(a["date"], True)}</time>{upd} · {a["mins"]} min read</div>
 <img class="heroimg" src="{a["img"]}" alt="{e(a["title"])}" width="1280" height="720" fetchpriority="high">{f'<div class="update-note"><b>Update:</b> {a["update_html"]}</div>' if a['update_html'] else ''}<div class="body">{a["html"]}</div>
-{f'<div class="sources"><h4>Sources</h4><ol>{src}</ol></div>' if src else ''}</article>
+{f'<div class="sources"><h4>Sources</h4><ol>{src}</ol></div>' if src else ''}{author_box}</article>
 <aside><div class="box"><h4>In this article</h4><ol>{toc}</ol></div></aside></main>
 <section class="wrap"><h2 class="st d">Read next</h2><div class="grid">{"".join(card(x) for x in related[:3])}</div></section>'''
     write(a['url'], layout(a['url'], a['title'], a['description'], body, og_img=a['img'], og_type='article',

@@ -11,9 +11,13 @@ description: EarlyLoot is an independent, fan-made site with guides and news for
 - **Update breakdowns:** patch and season content, explained in plain English.
 - **Guides:** practical tips to help you hit the ground running on day one.
 
-## How we source information
+## Editorial standards and verification
 
-We only report facts we can trace to an official source, such as publisher blogs, official support pages and press releases. Every article links to its sources. We don't publish leaks or rumors as fact, and we update articles when official details change.
+We only report facts we can trace to an official source, such as publisher blogs, official support pages, patch notes, and press releases. Every article links directly to its primary sources.
+
+- **No unverified rumors as fact:** Leaks, datamines, and unconfirmed reports are either skipped or clearly labeled as unconfirmed.
+- **Added context:** Beyond summarizing an announcement, we explain how updates compare to previous patches, what changes for active players, and what dates or milestones come next.
+- **Corrections and updates:** When official details change or a reader flags an error, we update the article promptly and add a visible update note at the top of the page.
 
 ## Images
 
@@ -21,7 +25,7 @@ The images on EarlyLoot are our own gameplay screenshots or original artwork and
 
 ## Who runs EarlyLoot
 
-EarlyLoot is run by **Ricardo Aules (Rick)**, a gamer who follows Call of Duty, ARC Raiders and the GTA series. Articles are published under the EarlyLoot Staff byline.
+EarlyLoot is founded, edited, and maintained by **Ricardo Aules (Rick)**, a gamer who follows Call of Duty, ARC Raiders, and the Grand Theft Auto series. Every post is reviewed against primary sources before publication.
 
 ## Independent fan site
 
