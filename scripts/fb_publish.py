@@ -262,6 +262,16 @@ def cmd_verify(_args):
     print(f"  Followers: {info.get('followers_count', info.get('fan_count', 'N/A'))}")
 
 
+def _assert_no_url_in_caption(caption):
+    import re
+    if re.search(r"https?://\S+", caption, re.I):
+        raise SystemExit(
+            "BLOCKED: External URLs are forbidden in Facebook captions (strict link-in-first-comment rule). "
+            "Remove the URL from --caption / --caption-file, end with 'Full story link in the first comment!', "
+            "and pass the link via --comment-file preview/fb-comment.txt."
+        )
+
+
 def _resolve_caption(args):
     if getattr(args, "caption_file", ""):
         if not os.path.exists(args.caption_file):
@@ -322,6 +332,7 @@ def cmd_delete(args):
 def cmd_edit(args):
     sec = load_secrets()
     caption = _resolve_caption(args)
+    _assert_no_url_in_caption(caption)
     payload = urllib.parse.urlencode({
         "message": caption,
         "access_token": sec["page_access_token"],
@@ -351,11 +362,18 @@ def cmd_photo(args):
     page_id = sec["page_id"]
 
     caption = _resolve_caption(args)
+    _assert_no_url_in_caption(caption)
+    comment_text = _resolve_comment(args)
+    sched_ts = _parse_schedule_ts(args.schedule)
+    if not sched_ts and not comment_text:
+        raise SystemExit(
+            "BLOCKED: Missing first comment (--comment-file preview/fb-comment.txt). "
+            "Every immediate Facebook photo/Reel MUST include the article link in the first comment."
+        )
     fields = {
         "caption": caption,
         "access_token": token,
     }
-    sched_ts = _parse_schedule_ts(args.schedule)
     if sched_ts:
         fields["published"] = "false"
         fields["scheduled_publish_time"] = str(sched_ts)
@@ -372,7 +390,6 @@ def cmd_photo(args):
     post_id = res.get("post_id") or res.get("id")
     print(f"Photo {'scheduled' if sched_ts else 'published'}! post_id={post_id}")
 
-    comment_text = _resolve_comment(args)
     if comment_text and not sched_ts and post_id:
         try:
             cid = _post_comment(post_id, comment_text, token, page_id=page_id)
@@ -460,6 +477,13 @@ def cmd_reel(args):
     # Phase 3: Finish & publish (or schedule)
     sched_ts = _parse_schedule_ts(args.schedule)
     caption = _resolve_caption(args)
+    _assert_no_url_in_caption(caption)
+    comment_text = _resolve_comment(args)
+    if not sched_ts and not comment_text:
+        raise SystemExit(
+            "BLOCKED: Missing first comment (--comment-file preview/fb-comment.txt). "
+            "Every immediate Facebook photo/Reel MUST include the article link in the first comment."
+        )
     fin_fields = {
         "upload_phase": "finish",
         "video_id": video_id,
@@ -477,7 +501,6 @@ def cmd_reel(args):
     post_id = fin_res.get("post_id") or video_id
     print(f"Reel {'scheduled' if sched_ts else 'published'}! video_id={video_id} post_id={post_id}")
 
-    comment_text = _resolve_comment(args)
     if comment_text and not sched_ts and post_id:
         import time
         time.sleep(2)
