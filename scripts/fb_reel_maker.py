@@ -43,8 +43,8 @@ THEMES = {
     "arc-raiders": ((0, 229, 255), (24, 118, 255)),
 }
 
-DEFAULT_VOICE = "en-US-BrianMultilingualNeural"
-DEFAULT_RATE = "+8%"
+DEFAULT_VOICE = "en-US-AndrewMultilingualNeural"
+DEFAULT_RATE = "+5%"
 
 
 def _cover_resize(img, tw, th):
@@ -276,74 +276,29 @@ def _render_caption_strip(chunk_words, active_idx, highlight_color=YELLOW):
 
 
 def _generate_bg_beat_wav(out_wav, duration_sec, cut_times=None, game="mw4"):
-    """Synthesize a clean, subtle, copyright-free dark gaming news pulse bed + soft cut whooshes."""
-    sr = 22050
+    """Synthesize clean subtle scene-transition whooshes (zero low-frequency drone/hum)."""
+    sr = 44100
     n_samples = int(sr * (duration_sec + 0.5))
     cut_times = cut_times or []
 
-    # Game-appropriate dark minor root progression (4-bar loop at ~114 BPM)
-    bpm = 116.0 if game == "mw4" else (110.0 if game == "gta6" else 104.0)
-    beat_sec = 60.0 / bpm
-    roots = [55.0, 55.0, 43.65, 49.0]  # A1, A1, F1, G1 (dark cinematic gaming tension)
-    if game == "gta6":
-        roots = [65.41, 58.27, 51.91, 58.27]  # C2, Bb1, Ab1, Bb1 (synthwave Vice City vibe)
-    elif game == "arc-raiders":
-        roots = [49.0, 49.0, 61.74, 55.0]  # G1, G1, B1, A1 (sci-fi extraction tension)
-
     buf = bytearray()
     rng = 0x12345678
+    prev_noise = 0.0
     for i in range(n_samples):
         t = i / sr
-        beat_idx = int(t / beat_sec)
-        beat_phase = (t % beat_sec) / beat_sec
-        bar_idx = (beat_idx // 4) % len(roots)
-        f0 = roots[bar_idx]
-
-        # Warm sub-bass pulse on every beat
-        env_bass = math.exp(-beat_phase * 3.8)
-        bass = (0.55 * math.sin(2.0 * math.pi * f0 * t)
-                + 0.25 * math.sin(2.0 * math.pi * f0 * 2.0 * t)) * env_bass
-
-        # Soft synth pad chord (root + minor 3rd + 5th an octave up)
-        pad_f1 = f0 * 2.0
-        pad_f2 = pad_f1 * 1.1892  # minor 3rd
-        pad_f3 = pad_f1 * 1.4983  # fifth
-        pad_lfo = 0.7 + 0.3 * math.sin(2.0 * math.pi * 0.25 * t)
-        pad = 0.14 * pad_lfo * (
-            math.sin(2.0 * math.pi * pad_f1 * t)
-            + 0.7 * math.sin(2.0 * math.pi * pad_f2 * t)
-            + 0.6 * math.sin(2.0 * math.pi * pad_f3 * t)
-        )
-
-        # Subtle kick thump on beats 0 and 2
-        kick = 0.0
-        if beat_idx % 2 == 0 and beat_phase < 0.22:
-            kf = 110.0 * math.exp(-beat_phase * 18.0) + 38.0
-            kick = 0.45 * math.sin(2.0 * math.pi * kf * beat_phase) * math.exp(-beat_phase * 14.0)
-
-        # Soft filtered noise hat on offbeats
         rng = (1664525 * rng + 1013904223) & 0xFFFFFFFF
-        noise = ((rng / 0xFFFFFFFF) * 2.0 - 1.0)
-        hat_phase = ((t + beat_sec * 0.5) % beat_sec) / beat_sec
-        hat = 0.05 * noise * math.exp(-hat_phase * 45.0) if hat_phase < 0.08 else 0.0
+        raw = ((rng / 0xFFFFFFFF) * 2.0 - 1.0)
+        # Gentle 1-pole low-pass on noise for a smooth airy swish instead of harsh static
+        prev_noise = 0.82 * prev_noise + 0.18 * raw
 
-        # Subtle transition whoosh at scene cuts
         whoosh = 0.0
         for ct in cut_times:
             dt = t - ct
-            if -0.18 <= dt <= 0.18:
-                w_env = math.cos((dt / 0.18) * (math.pi / 2.0)) ** 2
-                whoosh += 0.22 * noise * w_env
+            if -0.16 <= dt <= 0.16:
+                w_env = math.cos((dt / 0.16) * (math.pi / 2.0)) ** 2
+                whoosh += 0.18 * prev_noise * w_env
 
-        # Global fade in/out
-        fade = 1.0
-        if t < 0.4:
-            fade = t / 0.4
-        elif t > duration_sec - 0.7:
-            fade = max(0.0, (duration_sec - t) / 0.7)
-
-        val = (bass + pad + kick + hat + whoosh) * 0.42 * fade
-        val = max(-0.95, min(0.95, val))
+        val = max(-0.90, min(0.90, whoosh))
         s = int(val * 32767)
         buf += struct.pack("<hh", s, s)
 
@@ -502,8 +457,8 @@ def build_narrated_reel(scenes, out_path, game="mw4", badge="NEWS", cta="Comment
             "-i", voice_full,
             "-i", music_wav,
             "-filter_complex",
-            "[1:a]highpass=f=85,acompressor=threshold=-16dB:ratio=3.5:attack=5:release=80,volume=1.35[vo];"
-            "[2:a]lowpass=f=1800,volume=0.22[bg];"
+            "[1:a]highpass=f=90,acompressor=threshold=-18dB:ratio=2.5:attack=8:release=100,volume=1.18[vo];"
+            "[2:a]volume=0.35[bg];"
             "[vo][bg]amix=inputs=2:duration=first:dropout_transition=1,alimiter=limit=0.92[aout]",
             "-map", "0:v", "-map", "[aout]",
             "-t", f"{elapsed:.3f}",
